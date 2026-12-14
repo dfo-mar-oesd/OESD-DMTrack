@@ -1,7 +1,10 @@
 # server/server_biochem.R -- on-demand BioChem check (uses R/biochem.R if present)
 #
 # Evaluated inside server(). Credentials typed into the login form live only in
-# this session's memory.
+# this session's memory. BioChem is reached only via ROracle (database PTRAN);
+# when no saved login is found (no config/biochem_connection.R and no
+# biochem_creds.R on the Desktop / OneDrive Desktop / BIOCHEM_CREDS / ~), the
+# login dialog is shown before the check runs.
 
 # BioChem check: on demand only. Credentials typed into the login modal are
 # kept only in this session's memory (never written to disk or logged), so
@@ -10,7 +13,7 @@ bc_creds <- NULL
 bc_login_mission <- ""
 bc_login_error <- function(res) {
   isTRUE(res$needs_login) ||
-    grepl("login|logon|credential|password|ORA-01017|ORA-01005|denied|BIOCHEM_USER",
+    grepl("login|logon|credential|password|ORA-01017|ORA-01005|denied",
           paste(res$error, collapse = " "), ignore.case = TRUE)
 }
 show_bc_login <- function(m, msg = NULL) {

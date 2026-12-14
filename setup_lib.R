@@ -10,9 +10,10 @@
 
 pkgs <- c("shiny", "bslib", "DT", "htmltools", "jsonlite")
 # Optional: only needed for the "Check BioChem" button. Failure is a warning, not an error.
-# ROracle (default BioChem connection, PTRAN) needs the Oracle client on the PC and often has no
-# CRAN binary; odbc is the fallback (ODBC DSN).
-optional_pkgs <- c("DBI", "odbc", "ROracle")
+# ROracle is the ONLY BioChem connection (database PTRAN; there is no ODBC fallback). It needs the
+# Oracle client on the PC and usually has no CRAN binary, so if it cannot be installed it is
+# COPIED from your own R library (e.g. %LOCALAPPDATA%/R/win-library/<version>) into lib/.
+optional_pkgs <- c("DBI", "ROracle")
 
 find_root <- function() {
   env <- Sys.getenv("TRACKER_ROOT")
@@ -46,25 +47,82 @@ if (!all(ok)) {
 }
 cat("\nRequired packages installed in", lib, "\n")
 
-cat("\nInstalling optional BioChem packages (DBI, odbc, ROracle)...\n")
+cat("\nInstalling optional BioChem packages (DBI, ROracle)...\n")
 for (p in optional_pkgs) tryCatch(
-  install.packages(p, lib = lib, repos = repos,
+  suppressWarnings(install.packages(p, lib = lib, repos = repos,
                    dependencies = c("Depends", "Imports", "LinkingTo"),
-                   type = if (.Platform$OS.type == "windows") "binary" else getOption("pkgType")),
+                   type = if (.Platform$OS.type == "windows") "binary" else getOption("pkgType"))),
   error = function(e) message("Optional install error: ", conditionMessage(e))
 )
+
+# Your own R libraries that contain `pkg`: same R major.minor as this R first, then newest.
+own_libs_with <- function(pkg) {
+  under <- function(vars, ...) {
+    v <- Filter(nzchar, Sys.getenv(vars, ""))
+    if (length(v)) file.path(v, ...) else character(0)
+  }
+  roots <- c(under("LOCALAPPDATA", "R", "win-library"),
+             under("USERPROFILE", "Documents", "R", "win-library"),
+             under(c("OneDriveCommercial", "OneDrive"), "Documents", "R", "win-library"),
+             file.path(path.expand("~"), "R", "win-library"))
+  roots <- unique(roots[dir.exists(roots)])
+  libs <- character(0)
+  vers <- character(0)
+  for (r in roots) {
+    sub <- list.dirs(r, full.names = FALSE, recursive = FALSE)
+    sub <- sub[grepl("^[0-9]+\\.[0-9]+$", sub)]
+    libs <- c(libs, file.path(r, sub))
+    vers <- c(vers, sub)
+  }
+  # Other libraries on .libPaths() (not lib/, not R's own library) count as version "this R".
+  mine <- paste(R.version$major, strsplit(R.version$minor, ".", fixed = TRUE)[[1]][1], sep = ".")
+  extra <- setdiff(normalizePath(.libPaths(), winslash = "/"),
+                   normalizePath(c(lib, .Library, .Library.site), winslash = "/", mustWork = FALSE))
+  libs <- c(extra, libs)
+  vers <- c(rep(mine, length(extra)), vers)
+  has <- file.exists(file.path(libs, pkg, "DESCRIPTION"))
+  libs <- libs[has]
+  vers <- vers[has]
+  if (!length(libs)) return(character(0))
+  keep <- !duplicated(normalizePath(libs, winslash = "/"))
+  libs <- libs[keep]
+  vers <- vers[keep]
+  libs[order(vers != mine, -xtfrm(as.package_version(vers)))]
+}
+
+# ROracle could not be installed: copy it from your own R library into lib/.
+if (!requireNamespace("ROracle", lib.loc = lib, quietly = TRUE)) {
+  src <- own_libs_with("ROracle")
+  copied <- FALSE
+  for (s in src) {
+    if (dir.exists(file.path(lib, "ROracle"))) unlink(file.path(lib, "ROracle"), recursive = TRUE)
+    ok <- file.copy(file.path(s, "ROracle"), lib, recursive = TRUE, copy.date = TRUE)
+    if (isTRUE(all(ok)) && requireNamespace("ROracle", lib.loc = c(lib, .libPaths()), quietly = TRUE)) {
+      cat("ROracle could not be installed from CRAN, so it was COPIED from", file.path(s, "ROracle"),
+          "into", lib, "\n")
+      copied <- TRUE
+      break
+    }
+    message("Copied ROracle from ", s, " but it does not load with this R; trying the next library.")
+  }
+  if (!copied && dir.exists(file.path(lib, "ROracle")) &&
+      !requireNamespace("ROracle", lib.loc = c(lib, .libPaths()), quietly = TRUE)) {
+    unlink(file.path(lib, "ROracle"), recursive = TRUE)   # do not leave a broken copy behind
+  }
+}
+
 opt_ok <- vapply(optional_pkgs, function(p) requireNamespace(p, lib.loc = lib, quietly = TRUE), logical(1))
 if (all(opt_ok)) {
-  cat("Optional packages installed: ", paste(optional_pkgs, collapse = ", "), "\n", sep = "")
+  cat("Optional packages in ", lib, ": ", paste(optional_pkgs, collapse = ", "), "\n", sep = "")
 } else {
-  msg <- paste0("Optional package(s) not installed: ", paste(optional_pkgs[!opt_ok], collapse = ", "),
+  msg <- paste0("Optional package(s) not in lib/: ", paste(optional_pkgs[!opt_ok], collapse = ", "),
                 ". The app works without them; only the 'Check BioChem' button needs them.")
   if (!opt_ok[["ROracle"]]) {
-    own <- find.package("ROracle", lib.loc = setdiff(.libPaths(), lib), quiet = TRUE)
-    msg <- paste0(msg, "\nROracle usually needs the Oracle client and a prebuilt binary. ",
-                  if (length(own)) paste0("Copy ", own[1], " into ", lib)
-                  else paste0("Copy the ROracle folder from your own R library (see .libPaths()) into ", lib),
-                  " (same R minor version). ODBC (a BIOCHEM DSN) is the fallback.")
+    msg <- paste0(msg, "\nROracle needs the Oracle client and a prebuilt binary, and no working copy was ",
+                  "found in your own R library. Install ROracle in your own R (same R version as ",
+                  "the tracker's R-Portable if possible), then run setup_lib.R again; it copies ",
+                  "ROracle into ", lib, ". There is no ODBC fallback: BioChem (PTRAN) is reached ",
+                  "only through ROracle.")
   }
   warning(msg, call. = FALSE)
 }
