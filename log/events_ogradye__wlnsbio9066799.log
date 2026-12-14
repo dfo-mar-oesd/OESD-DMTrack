@@ -37,3 +37,8 @@
 "2026-12-11T13:43:57Z","ogradye","JC291","Bottle - NUTS","","lead_qc","In progress","",""
 "2026-12-11T13:53:02Z","ogradye","AZMP-REPORT-2026","airTemperature","","01_downloadAndReadData","In progress","",""
 "2026-12-11T13:53:11Z","ogradye","AZMP-REPORT-2026","airTemperature","","01_downloadAndReadData","Not started","",""
+"2026-12-14T14:35:28Z","ogradye","DY216","Bottle - CORE","","received","Done","",""
+"2026-12-14T14:35:28Z","ogradye","DY216","Bottle - CORE","","dm_qc","Done","",""
+"2026-12-14T14:35:28Z","ogradye","DY216","Bottle - CORE","","lead_qc","Done","",""
+"2026-12-14T14:35:28Z","ogradye","DY216","Bottle - CORE","","biochem","Submitted","",""
+"2026-12-14T14:35:29Z","ogradye","DY216","","","note","","Renamed from FALL_AZMP_2026 (descriptor 74EQ26216).",""

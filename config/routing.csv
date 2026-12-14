@@ -24,6 +24,7 @@ BBMP,Bottle,30,lead_qc,Lead QC,qc,batch,always,lindsay
 BBMP,Bottle,40,dm_qc,DM QC,qc,batch,always,emily
 BBMP,Bottle,50,biochem,BioChem,submission,batch,always,patrick
 GF,Bottle,10,received,Data received,qc,batch,always,lab
+GF,Bottle,30,lead_qc,Lead QC,qc,batch,always,lindsay
 GF,Bottle,40,dm_qc,DM QC,qc,batch,always,emily
 GF,Bottle,50,biochem,BioChem,submission,batch,always,patrick
 AZMP,CTD,10,received,Data received,qc,batch,always,lab

@@ -64,9 +64,10 @@ queue_panel <- nav_panel(
   "My queue", value = "queue",
   layout_columns(
     col_widths = c(4, 8),
-    selectInput("q_person", "Show the queue for",
-                choices = if (CONFIG_OK) c("Choose a person..." = "", setNames(CONFIG$people$owner, CONFIG$people$name)) else NULL,
-                selected = if (CONFIG_OK) default_person() else ""),
+    div(selectInput("q_person", "Show the queue for",
+                    choices = if (CONFIG_OK) c("Choose a person..." = "", setNames(CONFIG$people$owner, CONFIG$people$name)) else NULL,
+                    selected = if (CONFIG_OK) default_person() else ""),
+        checkboxInput("q_curyear", "Current year only", FALSE)),
     div(class = "sub", style = "padding-top:32px;",
         "Datasets whose next step belongs to this person, waiting longest first. Click a row to open the mission.")
   ),
@@ -110,7 +111,8 @@ about_panel <- nav_panel(
     p(APP_SUBTITLE),
     uiOutput("about"),
     div(actionButton("rebuild", "Rebuild status page now"),
-        span(class = "sub", " Rewrites status.html and status.csv from the current logs",
+        span(class = "sub", paste0(" Rewrites ", STATUS_HTML_FILE, ", ", STATUS_CSV_FILE, " and ",
+                                   REPORTING_CSV_FILE, " from the current logs"),
              sprintf("(they are also rebuilt automatically within %d s after a change).", REBUILD_DELAY_S)))
   )
 )
@@ -136,6 +138,8 @@ ui <- if (!CONFIG_OK) {
                        tags$script(src = paste0("dmtrack.js?v=", ASSET_VERSION))),
     summary_panel, reporting_panel, queue_panel, add_panel, about_panel,
     nav_spacer(),
+    nav_item(tags$a(id = "report_issue", class = "nav-link", href = ISSUE_REPORT_URL,
+                    target = "_blank", rel = "noopener", "Report an issue")),
     nav_item(span(class = "navbar-text", paste("Signed in as", USER)))
   )
 }

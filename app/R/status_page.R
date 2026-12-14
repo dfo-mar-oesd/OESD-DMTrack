@@ -1,21 +1,39 @@
-# status_page.R -- writes the read-only status.html and status.csv
+# status_page.R -- writes the read-only status page and CSV exports
 #
 # write_status_page(root, grid, config, summary, st, state) writes:
-#  - <root>/status.html: the same one-row-per-mission summary as the app
+#  - <root>/OESD_DM_Status.html (STATUS_HTML_FILE): the same one-row-per-mission summary as the app
 #    (Mission, QC, Submission, Issue tags, Notes) with a legend, a "generated
 #    at" stamp, a text filter and incomplete / needs-attention checkboxes.
 #    Clicking a mission expands its read-only steps table (precomputed, hidden
 #    in the file). Self-contained: inline CSS and vanilla JS, no CDN.
-#  - <root>/status.csv: full detail, one row per mission x dataset with one
-#    column per step (UTF-8 with BOM for Excel). Nothing reads it back.
+#  - <root>/OESD_DM_Missions_Detail.csv (STATUS_CSV_FILE): full detail, one
+#    row per mission x dataset with one column per step (UTF-8 with BOM for
+#    Excel). Nothing reads it back.
+#  - <root>/OESD_DM_AZMP_Reporting.csv (REPORTING_CSV_FILE): AZMP Reporting
+#    products x report years (only with config/reporting_products.csv).
+# The files written by older versions (status.html, status.csv,
+# reporting_status.csv; LEGACY_STATUS_FILES) are deleted from the same folder
+# afterwards, so the shared folder doesn't keep stale copies.
 # Returns invisibly list(html = path, csv_ok = TRUE/FALSE, csv_error = "").
 # Requires core.R to be sourced first.
 
 APP_NAME <- "OESD DMTrack"
 APP_SUBTITLE <- "Data Management Tracker \u00b7 Ocean Ecosystem Science Division"
 
+# Output file names (in the tracker root).
+STATUS_HTML_FILE <- "OESD_DM_Status.html"
+STATUS_CSV_FILE <- "OESD_DM_Missions_Detail.csv"
+REPORTING_CSV_FILE <- "OESD_DM_AZMP_Reporting.csv"
+LEGACY_STATUS_FILES <- c("status.html", "status.csv", "reporting_status.csv")
+
+# Where to report a problem or request a change (SharePoint form).
+ISSUE_REPORT_URL <- paste0(
+  "https://086gc.sharepoint.com/sites/BioChem/_layouts/15/listforms.aspx",
+  "?cid=MDFhZDljMjItMjQwNy00YjUyLWIyZWUtZTNkMDIxNDUyY2Jk",
+  "&nav=ZTIwZjc2NGYtMmM1MC00YTFiLTkwMzgtYzY4NTgzNTllOTQz")
+
 write_status_page <- function(root, grid, config = read_config(root), summary = NULL,
-                              st = NULL, state = NULL, file = file.path(root, "status.html")) {
+                              st = NULL, state = NULL, file = file.path(root, STATUS_HTML_FILE)) {
   if (is.null(state)) state <- read_all_logs(root)
   if (is.null(st)) st <- status_table(state, config)
   if (is.null(summary)) summary <- mission_summary(state, config, st, grid)
@@ -40,7 +58,7 @@ write_status_page <- function(root, grid, config = read_config(root), summary = 
   }
   if (!length(rows)) rows <- '<tr><td colspan="5" class="empty">No missions recorded yet.</td></tr>'
 
-  # AZMP Reporting section(s) and reporting_status.csv (SPEC_v3).
+  # AZMP Reporting section(s) and the reporting CSV (SPEC_v3).
   rep_cfg <- tryCatch(read_reporting_config(root), error = function(e) NULL)
   rep_html <- ""
   if (!is.null(rep_cfg) && nrow(rep_cfg)) {
@@ -99,7 +117,9 @@ write_status_page <- function(root, grid, config = read_config(root), summary = 
     "<title>", APP_NAME, " - status</title>\n<style>\n", css, "</style></head><body>\n",
     "<h1>", APP_NAME, "</h1>\n<div class=\"subtitle\">", html_escape(APP_SUBTITLE), "</div>\n",
     "<div class=\"meta\">Generated at ", html_escape(generated),
-    ". Read-only snapshot; open ", APP_NAME, " to make changes. Click a mission to see its steps.</div>\n",
+    ". Read-only snapshot; open ", APP_NAME, " to make changes. Click a mission to see its steps. ",
+    "<a href=\"", html_escape(ISSUE_REPORT_URL), "\" target=\"_blank\" rel=\"noopener\">",
+    "Report an issue or request a change</a></div>\n",
     "<div>", legend, "</div>\n",
     "<div class=\"controls\"><input type=\"text\" id=\"q\" placeholder=\"Filter (e.g. AZMP 2025)\" oninput=\"f()\">",
     "<label><input type=\"checkbox\" id=\"open\" onchange=\"f()\"> Incomplete only</label>",
@@ -113,23 +133,38 @@ write_status_page <- function(root, grid, config = read_config(root), summary = 
   )
   replace_file(file, html, bom = FALSE)
 
-  csv_file <- file.path(dirname(file), "status.csv")
+  csv_file <- file.path(dirname(file), STATUS_CSV_FILE)
   csv_error <- tryCatch({
     replace_file(csv_file, status_csv_text(grid, steps, config), bom = TRUE)
     ""
   }, error = function(e) conditionMessage(e))
   if (!is.null(rep_cfg) && nrow(rep_cfg)) {
     rep_err <- tryCatch({
-      replace_file(file.path(dirname(file), "reporting_status.csv"),
+      replace_file(file.path(dirname(file), REPORTING_CSV_FILE),
                    reporting_csv_text(rev, rep_cfg, reporting_years(rev)), bom = TRUE)
       ""
     }, error = function(e) conditionMessage(e))
     if (nzchar(rep_err)) csv_error <- paste(c(csv_error[nzchar(csv_error)], rep_err), collapse = "; ")
   }
+  remove_legacy_status_files(dirname(file),
+                             keep = c(file, csv_file, file.path(dirname(file), REPORTING_CSV_FILE)))
   invisible(list(html = file, csv_ok = !nzchar(csv_error), csv_error = csv_error))
 }
 
-# Read-only product table for one report year (status.html).
+# Delete the output files of older versions (status.html, status.csv,
+# reporting_status.csv) from `dir`; failures (locked, no permission) are
+# ignored. Never deletes a file in `keep` (compared case-insensitively, as
+# Windows file names are).
+remove_legacy_status_files <- function(dir, keep = character(0)) {
+  keep <- tolower(normalizePath(keep, winslash = "/", mustWork = FALSE))
+  for (f in file.path(dir, LEGACY_STATUS_FILES)) {
+    if (tolower(normalizePath(f, winslash = "/", mustWork = FALSE)) %in% keep) next
+    tryCatch(if (file.exists(f)) suppressWarnings(file.remove(f)), error = function(e) NULL)
+  }
+  invisible()
+}
+
+# Read-only product table for one report year (the status page).
 reporting_section_html <- function(report_events, products, year) {
   rsum <- reporting_summary(report_events, products, year)
   rows <- vapply(seq_len(nrow(rsum)), function(i) {

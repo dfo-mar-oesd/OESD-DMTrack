@@ -2,11 +2,11 @@
 # Ported from docs/test_biochem.R. A temporary SQLite database with a second
 # database ATTACHed AS "biochem" holds fake bcdiscrete_mv / bcdiscretedtails /
 # discrete_data tables; biochem_connect() reaches it through
-# config/biochem_connection.R in the temp tracker root. The ROracle / ODBC paths
-# are tested by replacing the internal .bc_dbconnect_oracle(), .bc_dbconnect_odbc()
-# and .bc_has_pkg() helpers (biochem.R is sourced into each test's environment,
-# so assigning them in the test replaces them), with HOME/USERPROFILE pointed at
-# a temp folder.
+# config/biochem_connection.R in the temp tracker root. The ROracle path is
+# tested by replacing the internal .bc_dbconnect_oracle() and .bc_has_pkg()
+# helpers (biochem.R is sourced into each test's environment, so assigning them
+# in the test replaces them), with HOME/USERPROFILE/LOCALAPPDATA/OneDrive
+# pointed at temp folders. There is no ODBC / DSN fallback any more.
 
 skip_if_no_bc_pkgs <- function() {
   for (p in c("DBI", "RSQLite", "htmltools", "jsonlite")) testthat::skip_if_not_installed(p)
@@ -63,7 +63,8 @@ local_fake_biochem <- function(env = parent.frame()) {
   dir.create(file.path(fake_home, "Desktop"), recursive = TRUE)
   local_envvar(BC_TEST_MAIN = main_db, BC_TEST_BC = bc_db, BC_TEST_FAIL = "",
                HOME = fake_home, USERPROFILE = fake_home, BIOCHEM_CREDS = "",
-               BIOCHEM_TNS = NA, BIOCHEM_DSN = NA, BIOCHEM_USER = NA, BIOCHEM_PASSWORD = NA,
+               LOCALAPPDATA = file.path(fake_home, "AppData", "Local"), R_LIBS_USER = NA,
+               OneDrive = NA, OneDriveCommercial = NA, BIOCHEM_TNS = NA,
                env = env)
   defer({
     lc <- get0("last_con", envir = .GlobalEnv)
@@ -200,11 +201,12 @@ test_that("values with unsafe characters never reach SQL", {
 test_that("connection failures give friendly messages with the next step", {
   skip_if_no_bc_pkgs()
   bc <- local_fake_biochem()
-  Sys.setenv(BC_TEST_FAIL = "[unixODBC][Driver Manager]Data source name not found and no default driver specified")
+  Sys.setenv(BC_TEST_FAIL = "ORA-12154: TNS:could not resolve the connect identifier specified")
   r <- biochem_check("EN728", "32EV25728")
   expect_false(r$ok)
-  expect_match(r$error, "No BioChem ODBC data source")
-  expect_match(r$error, "Ask Emily")
+  expect_match(r$error, "does not know the BioChem database 'PTRAN'")
+  expect_match(r$error, "tnsnames.ora", fixed = TRUE)
+  expect_false(grepl("ODBC|DSN", r$error))
   Sys.setenv(BC_TEST_FAIL = "ORA-01017: invalid username/password; logon denied")
   r <- biochem_check("EN728", "32EV25728")
   expect_false(r$ok)
@@ -217,7 +219,9 @@ test_that("connection failures give friendly messages with the next step", {
   Sys.setenv(BC_TEST_FAIL = "something odd")
   r <- biochem_check("EN728", "32EV25728")
   expect_false(r$ok)
-  expect_match(r$error, "Ask Emily to set up")
+  expect_match(r$error, "ask Emily")
+  expect_match(r$error, "PTRAN")
+  expect_false(grepl("ODBC|DSN", r$error))
   html <- render(biochem_result_ui(r, "EN728"))
   expect_match(html, "BioChem check failed")
   expect_match(html, "something odd")
@@ -254,28 +258,37 @@ test_that("missing tables after connecting: friendly, connection still closed", 
 
 # ---- 6. Missing packages (simulated) ------------------------------------------------------
 
-test_that("missing driver packages give a clear message", {
+test_that("missing ROracle: friendly no_package error, no DSN fallback", {
   skip_if_no_bc_pkgs()
   bc <- local_fake_biochem()
   unlink(bc$cfg)                                  # no custom hook
+  write_creds(bc$desk)                            # creds present: still no fallback
   real_has <- .bc_has_pkg
-  .bc_has_pkg <- function(pkg) if (pkg %in% c("odbc", "ROracle")) FALSE else real_has(pkg)
+  asked <- character(0)
+  .bc_has_pkg <- function(pkg) {
+    asked <<- c(asked, pkg)
+    if (pkg %in% c("odbc", "ROracle")) FALSE else real_has(pkg)
+  }
+  .bc_dbconnect_oracle <- function(...) stop("must not be called")
+  libs_before <- .libPaths()
   r <- biochem_check("EN728", "32EV25728")
   expect_false(r$ok)
-  expect_match(r$error, "Neither ROracle nor odbc")
+  expect_match(r$error, "'ROracle' was not found", fixed = TRUE)
   expect_match(r$error, "Oracle client")
   expect_match(r$error, "setup_lib.R", fixed = TRUE)
+  expect_match(r$error, "PTRAN")
+  expect_false(grepl("odbc|DSN|BIOCHEM'", r$error, ignore.case = TRUE))
   expect_false(r$needs_login)
+  expect_false("odbc" %in% asked)                 # never even looks for odbc
+  expect_false(exists(".bc_dbconnect_odbc"))
+  expect_identical(.libPaths(), libs_before)      # nothing useful found: .libPaths() unchanged
+  e <- tryCatch(biochem_connect(), error = function(e) e)
+  expect_s3_class(e, "biochem_friendly_error")
+  expect_identical(e$kind, "no_package")
   .bc_has_pkg <- function(pkg) if (pkg == "DBI") FALSE else real_has(pkg)
   r <- biochem_check("EN728", "32EV25728")
   expect_false(r$ok)
   expect_match(r$error, "'DBI' is not installed", fixed = TRUE)
-  .bc_has_pkg <- real_has
-  if (!requireNamespace("odbc", quietly = TRUE) && !requireNamespace("ROracle", quietly = TRUE)) {
-    r <- biochem_check("EN728", "32EV25728")
-    expect_false(r$ok)
-    expect_match(r$error, "Neither ROracle")
-  }
 })
 
 test_that("no tracker root: still returns ok = FALSE cleanly", {
@@ -294,8 +307,7 @@ test_that("no tracker root: still returns ok = FALSE cleanly", {
 mock_oracle <- function(bc, env = parent.frame()) {
   calls <- list()
   real_has <- get(".bc_has_pkg", envir = env)
-  assign(".bc_has_pkg", function(pkg) if (pkg == "ROracle") TRUE else if (pkg == "odbc") FALSE else real_has(pkg),
-         envir = env)
+  assign(".bc_has_pkg", function(pkg) if (pkg == "ROracle") TRUE else real_has(pkg), envir = env)
   assign(".bc_dbconnect_oracle", function(user, password, dbname) {
     calls[[length(calls) + 1]] <<- list(user = user, password = password, dbname = dbname)
     if (password != "Right#Pass1") {
@@ -412,30 +424,151 @@ test_that("the custom hook counts as saved creds and wins over ROracle", {
   expect_length(m$calls(), 0)
 })
 
-test_that("ODBC fallback: typed creds, default DSN, scrubbed failure; BIOCHEM_DSN without creds", {
+test_that("ROracle: dbname is PTRAN (never BIOCHEM); blank BIOCHEM_TNS falls back to PTRAN", {
   skip_if_no_bc_pkgs()
   bc <- local_fake_biochem()
   unlink(bc$cfg)
-  real_has <- .bc_has_pkg
-  .bc_has_pkg <- function(pkg) if (pkg == "ROracle") FALSE else if (pkg == "odbc") TRUE else real_has(pkg)
-  odbc_calls <- list()
-  .bc_dbconnect_odbc <- function(dsn, uid = "", pwd = "") {
-    odbc_calls[[length(odbc_calls) + 1]] <<- list(dsn = dsn, uid = uid)
-    stop("[Oracle][ODBC][Ora]ORA-01017: invalid username/password; logon denied PWD=", pwd)
-  }
-  r <- biochem_check("EN728", "32EV25728", user = "typeduser", password = "Odbc#Pw")
-  expect_length(odbc_calls, 1)
-  expect_identical(odbc_calls[[1]]$uid, "typeduser")
-  expect_identical(odbc_calls[[1]]$dsn, "BIOCHEM")
+  m <- mock_oracle(bc)
+  expect_true(biochem_check("EN728", "32EV25728", user = "typeduser", password = "Right#Pass1")$ok)
+  expect_identical(m$calls()[[1]]$dbname, "PTRAN")
+  Sys.setenv(BIOCHEM_TNS = "  ")
+  expect_true(biochem_check("EN728", "32EV25728", user = "typeduser", password = "Right#Pass1")$ok)
+  expect_identical(m$calls()[[2]]$dbname, "PTRAN")
+  for (cl in m$calls()) expect_false(identical(cl$dbname, "BIOCHEM"))
+})
+
+test_that("ROracle: creds found on the Desktop and on the OneDrive Desktop", {
+  skip_if_no_bc_pkgs()
+  bc <- local_fake_biochem()
+  unlink(bc$cfg)
+  m <- mock_oracle(bc)
+  # USERPROFILE/Desktop
+  write_creds(bc$desk, user = "deskuser")
+  expect_true(biochem_has_saved_creds())
+  r <- biochem_check("EN728", "32EV25728")
+  expect_true(r$ok)
+  expect_identical(m$calls()[[1]]$user, "deskuser")
+  expect_identical(m$calls()[[1]]$dbname, "PTRAN")
+  unlink(bc$desk)
+  expect_false(biochem_has_saved_creds())
+  # OneDrive-redirected Desktop
+  od <- file.path(bc$tmp, "OneDrive - DFO-MPO")
+  dir.create(file.path(od, "Desktop"), recursive = TRUE)
+  Sys.setenv(OneDriveCommercial = od)
+  expect_false(biochem_has_saved_creds())
+  write_creds(file.path(od, "Desktop", "biochem_creds.R"), user = "onedriveuser")
+  expect_true(biochem_has_saved_creds())
+  expect_true(biochem_check("EN728", "32EV25728")$ok)
+  expect_identical(m$calls()[[2]]$user, "onedriveuser")
+  # the plain Desktop wins over the OneDrive Desktop
+  write_creds(bc$desk, user = "deskuser")
+  expect_true(biochem_check("EN728", "32EV25728")$ok)
+  expect_identical(m$calls()[[3]]$user, "deskuser")
+  cand <- .bc_creds_candidates()
+  expect_identical(cand[1], bc$desk)
+  expect_true(file.path(od, "Desktop", "biochem_creds.R") %in% cand)
+})
+
+test_that("ROracle: no creds anywhere -> needs_login, no connection attempt", {
+  skip_if_no_bc_pkgs()
+  bc <- local_fake_biochem()
+  unlink(bc$cfg)
+  m <- mock_oracle(bc)
+  Sys.setenv(OneDrive = file.path(bc$tmp, "nowhere"))
+  expect_false(biochem_has_saved_creds())
+  e <- tryCatch(biochem_connect(), error = function(e) e)
+  expect_identical(e$kind, "no_creds")
+  r <- biochem_check("EN728", "32EV25728")
   expect_false(r$ok)
   expect_true(r$needs_login)
-  expect_false(grepl("Odbc#Pw", paste(r$error, r$detail), fixed = TRUE))
-  # ROracle installed, no creds, BIOCHEM_DSN set -> tries ODBC instead of asking
-  .bc_has_pkg <- function(pkg) if (pkg %in% c("ROracle", "odbc")) TRUE else real_has(pkg)
-  Sys.setenv(BIOCHEM_DSN = "MYDSN")
+  expect_length(m$calls(), 0)
+  expect_match(render(biochem_result_ui(r)), "bc_login_go", fixed = TRUE)
+})
+
+# ---- 8. ROracle from the user's own R library ---------------------------------------------
+
+# A fake versioned user library tree: <base>/<ver>/<pkg>/DESCRIPTION.
+fake_user_libs <- function(base, vers, pkg = "ROracle") {
+  for (v in vers) {
+    d <- file.path(base, v, pkg)
+    dir.create(d, recursive = TRUE)
+    writeLines(c(paste("Package:", pkg), "Version: 1.0"), file.path(d, "DESCRIPTION"))
+  }
+  normalizePath(base, winslash = "/")
+}
+
+test_that("personal-library lookup: same R minor first, then newest; skips libs without the package", {
+  skip_if_no_bc_pkgs()
+  root <- local_tracker()
+  base <- fake_user_libs(file.path(root, "wl"), c("4.2", "4.3", "4.4", "3.6"))
+  dir.create(file.path(base, "4.5"))                 # no ROracle in 4.5
+  dir.create(file.path(base, "notaversion", "ROracle"), recursive = TRUE)
+  got <- .bc_personal_libs("ROracle", roots = base, r_version = "4.2.0", direct = character(0))
+  expect_identical(got, file.path(base, c("4.2", "4.4", "4.3", "3.6")))
+  got <- .bc_personal_libs("ROracle", roots = base, r_version = "4.1.3", direct = character(0))
+  expect_identical(got, file.path(base, c("4.4", "4.3", "4.2", "3.6")))
+  expect_length(.bc_personal_libs("NoSuchPkg", roots = base, direct = character(0)), 0)
+  expect_length(.bc_personal_libs("ROracle", roots = character(0), direct = character(0)), 0)
+  # roots come from LOCALAPPDATA / USERPROFILE / OneDrive / R_LIBS_USER
+  home <- file.path(root, "home")
+  la <- fake_user_libs(file.path(home, "AppData", "Local", "R", "win-library"), "4.4")
+  od <- fake_user_libs(file.path(home, "OneDrive", "Documents", "R", "win-library"), "4.3")
+  local_envvar(LOCALAPPDATA = file.path(home, "AppData", "Local"), USERPROFILE = home, HOME = home,
+               OneDrive = file.path(home, "OneDrive"), OneDriveCommercial = NA,
+               R_LIBS_USER = file.path(base, "4.2"))
+  roots <- normalizePath(.bc_user_lib_roots(), winslash = "/")
+  expect_true(all(c(la, od, base) %in% roots))
+  got <- .bc_personal_libs("ROracle", r_version = "4.4.1")
+  expect_identical(got[1], file.path(la, "4.4"))
+  expect_true(file.path(od, "4.3") %in% got)
+})
+
+test_that(".bc_load_oracle appends the personal library (lib/ still first) and retries", {
+  skip_if_no_bc_pkgs()
+  root <- local_tracker()
+  base <- fake_user_libs(file.path(root, "wl"), c("4.4", "4.3"))
+  old <- .libPaths()
+  defer(.libPaths(old))
+  tried <- list()
+  .bc_has_pkg <- function(pkg) {
+    tried[[length(tried) + 1]] <<- .libPaths()
+    # "loads" only once the 4.3 library is on the path
+    any(grepl("/wl/4.3$", .libPaths()))
+  }
+  expect_true(.bc_load_oracle(roots = base))
+  lp <- .libPaths()
+  expect_identical(lp[seq_along(old)], old)          # appended, never prepended
+  expect_identical(lp[length(lp)], file.path(base, "4.3"))
+  expect_false(file.path(base, "4.4") %in% lp)       # the library that did not help was removed
+  expect_length(tried, 3)                            # current paths, then 4.4 (fails), then 4.3
+  # Already loadable: nothing is searched or added.
+  .libPaths(old)
+  .bc_has_pkg <- function(pkg) TRUE
+  expect_true(.bc_load_oracle(roots = base))
+  expect_identical(.libPaths(), old)
+  # Nowhere to be found: FALSE and .libPaths() unchanged.
+  .bc_has_pkg <- function(pkg) FALSE
+  expect_false(.bc_load_oracle(roots = base))
+  expect_identical(.libPaths(), old)
+})
+
+test_that("biochem_connect finds ROracle in the personal library before connecting", {
+  skip_if_no_bc_pkgs()
+  bc <- local_fake_biochem()
+  unlink(bc$cfg)
+  m <- mock_oracle(bc)
+  base <- fake_user_libs(file.path(bc$home, "AppData", "Local", "R", "win-library"),
+                         paste(R.version$major, sub("\\..*$", "", R.version$minor), sep = "."))
+  old <- .libPaths()
+  defer(.libPaths(old))
+  real_has <- m$real_has
+  .bc_has_pkg <- function(pkg) if (pkg == "ROracle") any(startsWith(.libPaths(), base)) else real_has(pkg)
+  write_creds(bc$desk)
   r <- biochem_check("EN728", "32EV25728")
-  expect_length(odbc_calls, 2)
-  expect_identical(odbc_calls[[2]]$dsn, "MYDSN")
+  expect_true(r$ok)
+  expect_identical(m$calls()[[1]]$dbname, "PTRAN")
+  expect_true(any(startsWith(.libPaths(), base)))
+  expect_identical(.libPaths()[seq_along(old)], old)
 })
 
 test_that("biochem_login_ui on its own", {
@@ -447,11 +580,12 @@ test_that("biochem_login_ui on its own", {
   expect_match(html, "id=\"bc_pass\" type=\"password\" class=\"form-control\" value=\"\"", fixed = TRUE)
 })
 
-# ---- 8. Source files are ASCII-only ------------------------------------------------------
+# ---- 9. Source files are ASCII-only ------------------------------------------------------
 
 test_that("biochem.R and the connection template are ASCII-only", {
   root <- local_tracker()
-  for (f in c(file.path(root, "app", "R", "biochem.R"), file.path(root, "config", "biochem_connection.R.example"))) {
+  for (f in c(file.path(root, "app", "R", "biochem.R"), file.path(root, "config", "biochem_connection.R.example"),
+              file.path(root, "app", "server", "server_biochem.R"))) {
     txt <- readLines(f, warn = FALSE)
     expect_false(any(grepl("[^\x01-\x7f]", txt, perl = TRUE)), label = basename(f))
   }

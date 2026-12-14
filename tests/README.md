@@ -42,10 +42,10 @@ tracker. `local_tracker()` in `testthat/helper-setup.R` does this:
 | `testthat/test-status.R` | `status_table`, `grid_table` and `mission_summary` on the fixtures. Covers the batch fallback, `k/n done`, colours, current step and owner, counts, and hidden datasets and missions |
 | `testthat/test-cycle-tags-descriptor.R` | `next_status`, tag layers and `merge_tags`, and `validate_descriptor` (the 5 legacy problems) |
 | `testthat/test-reporting.R` | AZMP Reporting: config, pseudo-missions, run-once N/A, k/n, years, and the CSV |
-| `testthat/test-status-page.R` | `status.html` (self-contained, rows and reporting section), `status.csv` labels, `reporting_status.csv`, and atomic writes |
+| `testthat/test-status-page.R` | `OESD_DM_Status.html` (self-contained, rows and reporting section), `OESD_DM_Missions_Detail.csv` labels, `OESD_DM_AZMP_Reporting.csv`, removal of the old `status.*` / `reporting_status.csv` files, and atomic writes |
 | `testthat/test-import.R` | runs `import/import_legacy.R` with Rscript on the fixture TSV. Covers mappings, the report, v4 rules and idempotency (`--force`) |
-| `testthat/test-biochem.R` | the BioChem check against a fake SQLite BioChem (ported from the old `docs/test_biochem.R`) |
-| `testthat/test-app-server.R` | `shiny::testServer` on `app/`. Covers chip cycling and Undo, edit forms, add mission, queue, filters, AZMP Reporting and the rebuild |
+| `testthat/test-biochem.R` | the BioChem check against a fake SQLite BioChem (ported from the old `docs/test_biochem.R`); credentials lookup and the ROracle-only (PTRAN) connection |
+| `testthat/test-app-server.R` | `shiny::testServer` on `app/`. Covers chip cycling and Undo, edit forms, add mission, queue (including "Current year only"), filters, AZMP Reporting and the rebuild |
 | `testthat/test-app-smoke.R` | starts the app with Rscript on a free port, checks that `GET /` returns 200, then kills it |
 | `fixtures/log/*` | hand-written logs: 6 active missions plus 1 hidden mission (AZMP, AZOMP, HL2 with batches, BBMP, GF), a hidden dataset, reporting events and a legacy `events_old.csv` |
 | `fixtures/legacy_sample.tsv` | 17 real rows of `import/legacy_qc_tracking.tsv`. They cover every value mapping in the sheet and all 5 descriptor problems |

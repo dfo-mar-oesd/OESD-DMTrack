@@ -402,6 +402,41 @@ test_that("my queue: next actionable step per person, no reporting rows", {
   })
 })
 
+test_that("my queue: current year only (q_curyear) limits to missions of year_now", {
+  skip_if_no_shiny()
+  root <- app_root()
+  add_mission(root, "OLD2019001", "AZMP", year = year_now - 3, datasets = "Bottle")
+  add_mission(root, "CUR0001", "AZMP", year = year_now, datasets = "Bottle")
+  shiny::testServer(file.path(root, "app"), {
+    fast_rebuild(environment(warn))
+    session$setInputs(q_person = "lab", q_curyear = FALSE)
+    all_q <- queue_rows()
+    expect_true(all(c("OLD2019001", "CUR0001") %in% all_q$mission))
+    session$setInputs(q_curyear = TRUE)
+    q <- queue_rows()
+    expect_true(nrow(q) > 0)
+    expect_true(all(!is.na(q$year) & q$year == year_now))
+    expect_false("OLD2019001" %in% q$mission)
+    expect_true("CUR0001" %in% q$mission)
+    expect_setequal(paste(q$mission, q$dataset),
+                    paste(all_q$mission, all_q$dataset)[!is.na(all_q$year) & all_q$year == year_now])
+    expect_false(is.unsorted(q$last_update))
+    expect_match(output$q_summary$html, sprintf("from %d missions waiting for", year_now), fixed = TRUE)
+    # empty state mentions the filter
+    session$setInputs(q_person = "lindsay")
+    if (!nrow(queue_rows())) {
+      expect_match(output$q_summary$html, "Current year only", fixed = TRUE)
+    }
+    session$setInputs(q_person = "patrick")
+    expect_equal(nrow(queue_rows()), 0)
+    expect_match(output$q_summary$html, "Current year only", fixed = TRUE)
+    session$setInputs(q_curyear = FALSE)
+    expect_match(output$q_summary$html, "Nothing is waiting for", fixed = TRUE)
+    session$setInputs(q_person = "lab")
+    expect_true("OLD2019001" %in% queue_rows()$mission)
+  })
+})
+
 test_that("AZMP Reporting: chip cycle, run-once N/A no-op, milestone, Undo, mark all, add year", {
   skip_if_no_shiny()
   root <- app_root()
@@ -472,16 +507,16 @@ test_that("saves schedule one throttled status rebuild (leading edge), written v
   shiny::testServer(file.path(root, "app"), {
     srv <- environment(warn)
     assign("REBUILD_DELAY_S", 0.2, envir = parent.env(srv))
-    unlink(file.path(root, c("status.html", "status.csv", "reporting_status.csv")))
+    unlink(file.path(root, c("OESD_DM_Status.html", "OESD_DM_Missions_Detail.csv", "OESD_DM_AZMP_Reporting.csv")))
     session$setInputs(cycle = list(m = "CAR2026010", d = "CTD", b = "", s = "received", nonce = 1))
     session$setInputs(cycle = list(m = "CAR2026010", d = "CTD", b = "", s = "received", nonce = 2))
     t0 <- Sys.time()
     while (get("rebuild_pending", srv) && Sys.time() - t0 < 5) later::run_now(0.1)
     expect_false(get("rebuild_pending", srv))
-    expect_true(file.exists(file.path(root, "status.html")))
-    expect_true(file.exists(file.path(root, "status.csv")))
-    expect_true(file.exists(file.path(root, "reporting_status.csv")))
-    df <- utils::read.csv(file.path(root, "status.csv"), check.names = FALSE, colClasses = "character",
+    expect_true(file.exists(file.path(root, "OESD_DM_Status.html")))
+    expect_true(file.exists(file.path(root, "OESD_DM_Missions_Detail.csv")))
+    expect_true(file.exists(file.path(root, "OESD_DM_AZMP_Reporting.csv")))
+    df <- utils::read.csv(file.path(root, "OESD_DM_Missions_Detail.csv"), check.names = FALSE, colClasses = "character",
                           fileEncoding = "UTF-8-BOM")
     expect_identical(df[["Data received"]][df$Mission == "CAR2026010" & df$Dataset == "CTD"], "Done")
   })
@@ -502,10 +537,16 @@ test_that("BioChem 'Save as note' keeps whole-mission tags; About and rebuild wo
                      c("HUD2026001", "", "note", "BioChem check 2026-12-11: 0 points", "Descriptor check"))
     expect_match(output$about$html, "emily", fixed = TRUE)
     expect_match(output$about$html, "Damaged log lines skipped", fixed = TRUE)
-    unlink(file.path(root, c("status.html", "status.csv")))
+    expect_match(output$about$html, "OESD_DM_Status.html", fixed = TRUE)
+    expect_match(output$about$html, "OESD_DM_AZMP_Reporting.csv", fixed = TRUE)
+    expect_match(output$about$html, "Report an issue or request a change", fixed = TRUE)
+    expect_match(output$about$html, 'target="_blank"', fixed = TRUE)
+    unlink(file.path(root, c("OESD_DM_Status.html", "OESD_DM_Missions_Detail.csv")))
+    writeLines("old", file.path(root, "status.csv"))           # legacy name: removed by the rebuild
     session$setInputs(rebuild = 1)
-    expect_true(file.exists(file.path(root, "status.html")))
-    expect_true(file.exists(file.path(root, "status.csv")))
+    expect_true(file.exists(file.path(root, "OESD_DM_Status.html")))
+    expect_true(file.exists(file.path(root, "OESD_DM_Missions_Detail.csv")))
+    expect_false(file.exists(file.path(root, "status.csv")))
     expect_match(tail(notes$msgs, 1), "rebuilt", fixed = TRUE)
   })
 })

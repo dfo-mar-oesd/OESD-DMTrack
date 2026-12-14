@@ -6,7 +6,9 @@
 #
 # Code layout (see also README "Code layout"):
 #   R/core.R           shared library: read/derive/write logs (also used by import/)
-#   R/status_page.R    status.html, status.csv, reporting_status.csv
+#   R/status_page.R    OESD_DM_Status.html, OESD_DM_Missions_Detail.csv,
+#                      OESD_DM_AZMP_Reporting.csv (names: STATUS_*_FILE);
+#                      also ISSUE_REPORT_URL ("Report an issue" form)
 #   R/biochem.R        on-demand BioChem check (optional)
 #   R/app_helpers.R    small app helpers
 #   R/app_lifecycle.R  stop R when the last browser tab closes
@@ -33,7 +35,7 @@ CONFIG <- tryCatch(read_config(ROOT), error = function(e) e)
 CONFIG_OK <- !inherits(CONFIG, "error")
 REP_CFG <- if (CONFIG_OK) tryCatch(read_reporting_config(ROOT), error = function(e) NULL) else NULL
 POLL_MS <- 10000          # how often to check the log files for others' changes
-REBUILD_DELAY_S <- 30     # status.html is rebuilt at most this often
+REBUILD_DELAY_S <- 30     # the status page is rebuilt at most this often
 # Cache-buster for www/ files: changes whenever their content changes.
 ASSET_VERSION <- paste(substr(tools::md5sum(file.path("www", c("dmtrack.js", "dmtrack.css"))), 1, 8),
                        collapse = "")

@@ -9,7 +9,9 @@ queue_rows <- reactive({
   g <- grid()
   if (!nzchar(who)) return(g[0, , drop = FALSE])
   mine <- vapply(g$current_owner, function(o) who %in% split_list(o), logical(1), USE.NAMES = FALSE)
-  q <- g[!g$complete & mine, , drop = FALSE]
+  keep <- !g$complete & mine
+  if (isTRUE(input$q_curyear)) keep <- keep & !is.na(g$year) & g$year == year_now
+  q <- g[keep, , drop = FALSE]
   q[order(q$last_update, q$mission), , drop = FALSE]
 })
 
@@ -17,8 +19,15 @@ output$q_summary <- renderUI({
   who <- or_default(input$q_person, "")
   if (!nzchar(who)) return(empty_state("Choose a person above to see what's waiting for them."))
   n <- nrow(queue_rows())
-  if (!n) return(empty_state(sprintf("Nothing is waiting for %s right now.", owner_name(who))))
-  div(class = "summary-line", sprintf("%d dataset(s) waiting for %s.", n, owner_name(who)))
+  cur <- isTRUE(input$q_curyear)
+  if (!n) {
+    return(empty_state(if (cur) {
+      sprintf("Nothing from %d missions is waiting for %s right now. Untick \"Current year only\" to see older missions.",
+              year_now, owner_name(who))
+    } else sprintf("Nothing is waiting for %s right now.", owner_name(who))))
+  }
+  div(class = "summary-line", sprintf("%d dataset(s)%s waiting for %s.", n,
+                                      if (cur) sprintf(" from %d missions", year_now) else "", owner_name(who)))
 })
 
 output$queue <- renderDT({
@@ -154,9 +163,15 @@ output$about <- renderUI({
       tags$dd(div(class = "warn-box", sprintf(
         "Your PC clock seems to be about %d minute(s) behind the newest saved update. Saves still work.",
         round(skew))))),
-    tags$dt("Status page"), tags$dd(tags$code(file.path(ROOT, "status.html")),
+    tags$dt("Status page"), tags$dd(tags$code(file.path(ROOT, STATUS_HTML_FILE)),
                                     " (open it in a browser for a read-only view); ",
-                                    tags$code(file.path(ROOT, "status.csv")), " (read-only export for Excel)"),
+                                    tags$code(file.path(ROOT, STATUS_CSV_FILE)),
+                                    " (one row per mission x dataset, for Excel); ",
+                                    tags$code(file.path(ROOT, REPORTING_CSV_FILE)),
+                                    " (AZMP Reporting products, for Excel)"),
+    tags$dt("Report an issue or request a change"),
+    tags$dd(tags$a(href = ISSUE_REPORT_URL, target = "_blank", rel = "noopener", "SharePoint form"),
+            " (opens in a new tab)"),
     tags$dt("Missions / datasets tracked"), tags$dd(sprintf("%d / %d", nrow(state()$missions),
                                                            nrow(state()$datasets)))
   )

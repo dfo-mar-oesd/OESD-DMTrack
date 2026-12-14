@@ -4,27 +4,33 @@
 # only when the user clicks the "Check BioChem" button, and shows the result
 # with biochem_result_ui() in a modal.
 #
-# Dependencies: base R, htmltools, jsonlite. DBI, ROracle and odbc are OPTIONAL: if
+# Dependencies: base R, htmltools, jsonlite. DBI and ROracle are OPTIONAL: if
 # they are missing, biochem_check() returns ok = FALSE with a message that
-# explains what to install, instead of erroring.
+# explains what to install, instead of erroring. BioChem is reached ONLY through
+# ROracle and the Oracle client, database (TNS name) PTRAN. There is no ODBC /
+# DSN fallback. If ROracle is not in the tracker's lib/ folder, the user's own
+# R library (e.g. %LOCALAPPDATA%/R/win-library/4.4) is searched and appended to
+# .libPaths() (see .bc_load_oracle()).
 #
 # Credentials never live on the shared drive. Each user keeps them in their own
 # biochem_creds.R (on their Desktop by default; sets biochem.user and
-# biochem.password), types them into the login dialog (kept only in the Shiny
-# session), or uses an ODBC DSN / .Renviron. config/biochem_connection.R (if
-# present) only reads them from there. Passwords are scrubbed from all error
-# text and never printed or logged.
+# biochem.password) or types them into the login dialog (kept only in the Shiny
+# session). config/biochem_connection.R (if present) only reads them from there.
+# Passwords are scrubbed from all error text and never printed or logged.
 #
 # Timeouts: DBI has no portable query/login timeout. If BioChem is slow or
-# unreachable the call blocks until the driver gives up. A login timeout can be
-# set per driver inside biochem_connect_custom() (e.g. odbc::odbc() accepts
-# `timeout = 10`), see config/biochem_connection.R.example.
+# unreachable the call blocks until the Oracle client gives up.
 
 # ---- Internal helpers --------------------------------------------------------
 
+#' Default Oracle TNS name of BioChem (override with the BIOCHEM_TNS env var).
+#' @noRd
+.BC_DEFAULT_TNS <- "PTRAN"
+
 #' Next-step hint shown with every connection problem.
 #' @noRd
-.BC_SETUP_HINT <- "Ask Emily to set up config/biochem_connection.R or a BIOCHEM ODBC DSN."
+.BC_SETUP_HINT <- paste0("If it keeps failing, ask Emily (the app connects to BioChem database PTRAN ",
+                         "with ROracle and the Oracle client, like the BioChem Lab QC app).")
 
 #' Allowed characters for mission names and descriptors (inlined into SQL).
 #' @noRd
@@ -116,12 +122,14 @@
 .bc_friendly <- function(msg, stage = "connect") {
   m <- tolower(msg)
   short <- substr(gsub("\\s+", " ", msg), 1, 200)
-  if (grepl("data source name not found|im002|no default driver", m)) {
-    return(paste0("No BioChem ODBC data source called '", Sys.getenv("BIOCHEM_DSN", "BIOCHEM"),
-                  "' on this computer. ", .BC_SETUP_HINT))
-  }
   if (grepl("ora-28001|password has expired", m)) {
-    return("Your BioChem password has expired. Change it (e.g. in SQL Developer), update your .Renviron or DSN, and try again.")
+    return(paste0("Your BioChem password has expired. Change it (e.g. in SQL Developer), update ",
+                  "biochem_creds.R on your Desktop, and try again."))
+  }
+  if (grepl("ora-12154|could not resolve the connect identifier", m)) {
+    return(paste0("The Oracle client on this PC does not know the BioChem database '", .bc_tns(),
+                  "' (ORA-12154). Check that tnsnames.ora (in the Oracle client's network/admin ",
+                  "folder, or the folder TNS_ADMIN points to) defines ", .bc_tns(), ". ", .BC_SETUP_HINT))
   }
   if (grepl("ora-01017|invalid username|login failed|logon denied|password", m)) {
     return(paste0("BioChem rejected the login (wrong username or password). Re-enter them in the ",
@@ -157,16 +165,35 @@
   x
 }
 
+#' Oracle TNS name to connect to: BIOCHEM_TNS if set, else "PTRAN".
+#' @noRd
+.bc_tns <- function() {
+  v <- trimws(Sys.getenv("BIOCHEM_TNS", ""))
+  if (nzchar(v)) v else .BC_DEFAULT_TNS
+}
+
+#' The user's home folder ("~"): HOME if set, else path.expand("~").
+#' @noRd
+.bc_home <- function() {
+  h <- Sys.getenv("HOME", "")
+  if (nzchar(h)) h else path.expand("~")
+}
+
 #' Candidate locations of the per-user credentials file, in search order.
 #' BIOCHEM_CREDS (if set), then <USERPROFILE or ~>/Desktop/biochem_creds.R,
-#' then ~/biochem_creds.R.
+#' then the OneDrive-redirected Desktop (<OneDriveCommercial>/Desktop,
+#' <OneDrive>/Desktop), then ~/biochem_creds.R. Duplicates are dropped.
 #' @noRd
 .bc_creds_candidates <- function() {
-  home <- Sys.getenv("USERPROFILE", path.expand("~"))
-  if (!nzchar(home)) home <- path.expand("~")
-  c(Sys.getenv("BIOCHEM_CREDS", ""),
-    file.path(home, "Desktop", "biochem_creds.R"),
-    path.expand("~/biochem_creds.R"))
+  home <- Sys.getenv("USERPROFILE", "")
+  if (!nzchar(home)) home <- .bc_home()
+  od <- unique(Filter(nzchar, Sys.getenv(c("OneDriveCommercial", "OneDrive"), "")))
+  out <- c(Sys.getenv("BIOCHEM_CREDS", ""),
+           file.path(home, "Desktop", "biochem_creds.R"),
+           if (length(od)) file.path(od, "Desktop", "biochem_creds.R") else character(0),
+           file.path(.bc_home(), "biochem_creds.R"))
+  out <- Filter(nzchar, out)
+  out[!duplicated(normalizePath(out, winslash = "/", mustWork = FALSE))]
 }
 
 #' First existing credentials file, or NA.
@@ -204,13 +231,92 @@
   DBI::dbConnect(ROracle::Oracle(), username = user, password = password, dbname = dbname)
 }
 
-#' Make the ODBC DSN connection. Separate function so tests can replace it.
+#' Folders that may hold the user's own versioned R libraries (each containing
+#' "<major>.<minor>" subfolders): %LOCALAPPDATA%/R/win-library,
+#' <USERPROFILE>/Documents/R/win-library, <OneDrive>/Documents/R/win-library,
+#' ~/R/win-library, plus the parent of each R_LIBS_USER entry.
 #' @noRd
-.bc_dbconnect_odbc <- function(dsn, uid = "", pwd = "") {
-  args <- list(odbc::odbc(), dsn = dsn)
-  if (nzchar(uid)) args$uid <- uid
-  if (nzchar(pwd)) args$pwd <- pwd
-  do.call(DBI::dbConnect, args)
+.bc_user_lib_roots <- function() {
+  ru <- strsplit(Sys.getenv("R_LIBS_USER", ""), .Platform$path.sep, fixed = TRUE)[[1]]
+  ru <- ru[nzchar(ru)]
+  under <- function(vars, ...) {
+    v <- Filter(nzchar, Sys.getenv(vars, ""))
+    if (length(v)) file.path(v, ...) else character(0)
+  }
+  base <- c(under("LOCALAPPDATA", "R", "win-library"),
+            under("USERPROFILE", "Documents", "R", "win-library"),
+            under(c("OneDriveCommercial", "OneDrive"), "Documents", "R", "win-library"),
+            file.path(.bc_home(), "R", "win-library"),
+            dirname(ru))
+  base <- base[dir.exists(base)]
+  base[!duplicated(normalizePath(base, winslash = "/", mustWork = FALSE))]
+}
+
+#' Library folders under the user's own R libraries that contain `pkg`.
+#'
+#' Looks in every "<major>.<minor>" subfolder of `roots` (plus each R_LIBS_USER
+#' entry itself) for `<lib>/<pkg>/DESCRIPTION`. Order: same major.minor as the
+#' running R first, then newest version first. Libraries already on
+#' .libPaths() are left out.
+#' @param pkg Package name.
+#' @param roots Folders holding versioned libraries (see .bc_user_lib_roots()).
+#' @param r_version R version to prefer (default: the running R).
+#' @param direct Extra library folders to check as-is (default: R_LIBS_USER entries).
+#' @return Character vector of library folders (possibly empty).
+#' @noRd
+.bc_personal_libs <- function(pkg, roots = .bc_user_lib_roots(), r_version = getRversion(),
+                              direct = NULL) {
+  if (is.null(direct)) {
+    direct <- strsplit(Sys.getenv("R_LIBS_USER", ""), .Platform$path.sep, fixed = TRUE)[[1]]
+    direct <- direct[nzchar(direct)]
+  }
+  libs <- character(0)
+  vers <- character(0)
+  for (r in roots) {
+    sub <- list.dirs(r, full.names = FALSE, recursive = FALSE)
+    sub <- sub[grepl("^[0-9]+\\.[0-9]+$", sub)]
+    libs <- c(libs, file.path(r, sub))
+    vers <- c(vers, sub)
+  }
+  for (d in direct) {
+    libs <- c(libs, d)
+    v <- basename(d)
+    vers <- c(vers, if (grepl("^[0-9]+\\.[0-9]+$", v)) v else "0.0")
+  }
+  has <- file.exists(file.path(libs, pkg, "DESCRIPTION"))
+  libs <- libs[has]
+  vers <- vers[has]
+  if (!length(libs)) return(character(0))
+  norm <- normalizePath(libs, winslash = "/", mustWork = FALSE)
+  keep <- !duplicated(norm) & !(tolower(norm) %in% tolower(normalizePath(.libPaths(), winslash = "/",
+                                                                         mustWork = FALSE)))
+  libs <- libs[keep]
+  vers <- vers[keep]
+  if (!length(libs)) return(character(0))
+  mine <- paste(unlist(unclass(as.package_version(as.character(r_version))))[1:2], collapse = ".")
+  ord <- order(vers != mine, -xtfrm(as.package_version(vers)))
+  normalizePath(libs[ord], winslash = "/", mustWork = FALSE)
+}
+
+#' Make sure ROracle can be loaded.
+#'
+#' TRUE at once if ROracle loads from the current .libPaths() (the tracker's
+#' lib/ comes first). Otherwise each of the user's own R libraries that holds
+#' ROracle (.bc_personal_libs(), same R minor version first) is APPENDED to
+#' .libPaths(), so lib/ still wins for every other package, and loading is
+#' retried. A library that does not help is removed again.
+#' @param roots Passed to .bc_personal_libs() (tests use temp folders).
+#' @return TRUE/FALSE.
+#' @noRd
+.bc_load_oracle <- function(roots = .bc_user_lib_roots()) {
+  if (.bc_has_pkg("ROracle")) return(TRUE)
+  for (lib in .bc_personal_libs("ROracle", roots = roots)) {
+    old <- .libPaths()
+    .libPaths(c(old, lib))
+    if (.bc_has_pkg("ROracle")) return(TRUE)
+    .libPaths(old)
+  }
+  FALSE
 }
 
 #' Path of the custom connection hook, or "" if there is none.
@@ -226,7 +332,8 @@
 #'
 #' TRUE if config/biochem_connection.R exists (the custom hook handles
 #' credentials) or a per-user credentials file is found (BIOCHEM_CREDS,
-#' Desktop/biochem_creds.R, ~/biochem_creds.R). Does not check that the
+#' Desktop/biochem_creds.R, OneDrive Desktop, ~/biochem_creds.R; see
+#' .bc_creds_candidates()). Does not check that the
 #' credentials are correct.
 #'
 #' @param root Tracker root folder (default as in biochem_connect()).
@@ -240,16 +347,19 @@ biochem_has_saved_creds <- function(root = NULL) {
 #' Order:
 #' 1. `<root>/config/biochem_connection.R`, if it exists: sourced into a
 #'    private environment and its `biochem_connect_custom()` is called.
-#' 2. ROracle, if installed (needs the Oracle client on the PC, the same setup
-#'    as the BioChem Lab QC app). Credentials are `user` / `password` if both
-#'    are given; otherwise `biochem.user` / `biochem.password` from the first
+#' 2. ROracle (needs the Oracle client on the PC, the same setup as the
+#'    BioChem Lab QC app). If ROracle is not on .libPaths() (the tracker's
+#'    lib/ first), the user's own R libraries are searched and appended (see
+#'    .bc_load_oracle()). Credentials are `user` / `password` if both are
+#'    given; otherwise `biochem.user` / `biochem.password` from the first
 #'    existing creds file: `Sys.getenv("BIOCHEM_CREDS")`,
-#'    `<USERPROFILE>/Desktop/biochem_creds.R`, `~/biochem_creds.R`. The file
-#'    is sourced into a private environment. dbname is
-#'    `Sys.getenv("BIOCHEM_TNS", "PTRAN")`.
-#' 3. ODBC DSN fallback (only if ROracle is not installed, or no ROracle creds
-#'    were found and BIOCHEM_DSN is set): `Sys.getenv("BIOCHEM_DSN", "BIOCHEM")`,
-#'    uid/pwd from `user`/`password` or BIOCHEM_USER / BIOCHEM_PASSWORD if set.
+#'    `<USERPROFILE>/Desktop/biochem_creds.R`, the OneDrive Desktop
+#'    (`<OneDriveCommercial or OneDrive>/Desktop/biochem_creds.R`),
+#'    `~/biochem_creds.R`. The file is sourced into a private environment.
+#'    dbname (TNS name) is `Sys.getenv("BIOCHEM_TNS")`, default "PTRAN".
+#'    If no credentials are found the error has kind "no_creds" (the app
+#'    then shows the login dialog).
+#' There is no ODBC / DSN fallback.
 #'
 #' Problems are signalled as errors of class `biochem_friendly_error` with a
 #' user-ready message, a `kind` ("no_package", "no_creds", "login_failed",
@@ -299,47 +409,37 @@ biochem_connect <- function(user = NULL, password = NULL, root = NULL) {
     return(con)
   }
 
-  # 2. ROracle with explicit or file credentials.
-  has_oracle <- .bc_has_pkg("ROracle")
+  # 2. ROracle to PTRAN with explicit or file credentials. No other fallback.
+  if (!.bc_load_oracle()) {
+    .bc_stop(paste0("The R package 'ROracle' was not found (looked in the tracker's lib folder and in ",
+                    "your own R libraries), so the app cannot reach BioChem (", .bc_tns(), "). ",
+                    "ROracle needs the Oracle client installed on this PC (the same setup as the ",
+                    "BioChem Lab QC app). Install ROracle in your own R, or ask Emily to run setup_lib.R ",
+                    "(it copies ROracle into the tracker's lib folder), then restart the app."),
+             kind = "no_package")
+  }
   creds_file <- NA_character_
-  if (has_oracle) {
-    if (!(nzchar(user) && nzchar(password))) {
-      creds_file <- .bc_find_creds_file()
-      if (!is.na(creds_file)) {
-        cr <- .bc_read_creds(creds_file)
-        if (!nzchar(user)) user <- cr$user
-        if (!nzchar(password)) password <- cr$password
-      }
-    }
-    if (nzchar(user) && nzchar(password)) {
-      dbname <- Sys.getenv("BIOCHEM_TNS", "PTRAN")
-      return(tryCatch(.bc_dbconnect_oracle(user, password, dbname), error = function(e) fail(e, password)))
-    }
-    if (!(.bc_has_pkg("odbc") && nzchar(Sys.getenv("BIOCHEM_DSN", "")))) {
-      looked <- paste(Filter(nzchar, .bc_creds_candidates()), collapse = ", ")
-      msg <- if (!is.na(creds_file)) {
-        paste0("Your BioChem credentials file (", creds_file, ") does not set both biochem.user and ",
-               "biochem.password. Fix it, or enter your username and password in the dialog.")
-      } else {
-        paste0("No saved BioChem login found (looked for ", looked, "). Enter your BioChem username ",
-               "and password in the dialog (they are kept only for this session), or create ",
-               "biochem_creds.R on your Desktop with biochem.user and biochem.password.")
-      }
-      .bc_stop(msg, detail = "", kind = "no_creds")
+  if (!(nzchar(user) && nzchar(password))) {
+    creds_file <- .bc_find_creds_file()
+    if (!is.na(creds_file)) {
+      cr <- .bc_read_creds(creds_file)
+      if (!nzchar(user)) user <- cr$user
+      if (!nzchar(password)) password <- cr$password
     }
   }
-
-  # 3. ODBC DSN fallback.
-  if (!.bc_has_pkg("odbc")) {
-    .bc_stop(paste0("Neither ROracle nor odbc is installed on this PC, so the app cannot reach BioChem. ",
-                    "ROracle needs the Oracle client installed (the same setup as the BioChem Lab QC app); ",
-                    "then run setup_lib.R or install.packages('ROracle') and restart the app. ",
-                    .BC_SETUP_HINT), kind = "no_package")
+  if (!(nzchar(user) && nzchar(password))) {
+    msg <- if (!is.na(creds_file)) {
+      paste0("Your BioChem credentials file (", creds_file, ") does not set both biochem.user and ",
+             "biochem.password. Fix it, or enter your username and password in the dialog.")
+    } else {
+      paste0("No saved BioChem login found (looked for ", paste(.bc_creds_candidates(), collapse = ", "),
+             "). Enter your BioChem username and password in the dialog (they are kept only for ",
+             "this session), or create biochem_creds.R on your Desktop with biochem.user and ",
+             "biochem.password.")
+    }
+    .bc_stop(msg, detail = "", kind = "no_creds")
   }
-  uid <- if (nzchar(user)) user else Sys.getenv("BIOCHEM_USER", "")
-  pwd <- if (nzchar(password)) password else Sys.getenv("BIOCHEM_PASSWORD", "")
-  tryCatch(.bc_dbconnect_odbc(Sys.getenv("BIOCHEM_DSN", "BIOCHEM"), uid, pwd),
-           error = function(e) fail(e, c(pwd, password)))
+  tryCatch(.bc_dbconnect_oracle(user, password, .bc_tns()), error = function(e) fail(e, password))
 }
 
 # ---- Queries --------------------------------------------------------------------
