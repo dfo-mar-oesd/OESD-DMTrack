@@ -2,168 +2,178 @@
 
 *Data Management Tracker · Ocean Ecosystem Science Division*
 
-A small Shiny app that tracks the division's datasets (missions and fixed stations): QC
-status across reviewers, which databases each dataset must go to (BioChem, CIOOS, OCADS,
-SDG, CCHDO), what has been submitted, and resubmissions ("Reload required").
+## What this is
 
-It runs from one folder on the shared drive. There is no server, no database and nothing
-for colleagues to install. Everything is plain text files. The design contract is
-`docs/SPEC.md`, overridden in order by `docs/SPEC_v2.md`, `docs/SPEC_v3_reporting.md` and
-`docs/SPEC_v4.md` (a later file wins where they differ). The code API is in `docs/API.md`.
-For the first rollout, work through `docs/PILOT_CHECKLIST.md`.
+A small web app that tracks the division's datasets (missions and fixed stations). It shows QC
+status, which databases each dataset must go to (BioChem, CIOOS, OCADS, SDG, CCHDO), what has been
+submitted, and what needs a reload. It runs from one folder on the shared drive. There is no
+server and no database to install: everything is plain text files.
 
-```
-OESD DMTrack.bat     <- double-click this
-app/                 the Shiny app
-config/              programs, routing (which steps each dataset needs), people,
-                     optional biochem_connection.R
-log/                 everyone's changes, one set of files per person (append-only)
-lib/                 R packages used by the app (created by setup_lib.R)
-R-Portable/          optional: R itself, so colleagues need nothing installed
-import/              one-off import of the old tracking sheet + import_report.md
-status.html          read-only summary page, rebuilt after changes
-status.csv           full detail (mission x dataset x step), safe to open in Excel
-reporting_status.csv AZMP Reporting status (year x product x step), safe to open in Excel
-tests/               automated tests (see "Running the tests")
-```
+## Contents
 
-The folder is shipped as `OESD-DMTrack\`, but nothing depends on its name or location.
+1. [Getting started (colleagues, from the shared drive)](#getting-started-colleagues-from-the-shared-drive)
+2. [Signing in](#signing-in)
+3. [Getting started from GitHub (first time)](#getting-started-from-github-first-time)
+4. [Daily use](#daily-use)
+5. [BioChem check](#biochem-check)
+6. [Troubleshooting](#troubleshooting)
+7. [What is in the folder](#what-is-in-the-folder)
+8. [For maintainers](#for-maintainers)
 
-## Where to put R-Portable
+## Getting started (colleagues, from the shared drive)
 
-So that colleagues need nothing installed, put R inside the folder:
+You do not need to install anything.
 
-- Install R-Portable (SourceForge, "R Portable") into `OESD-DMTrack\R-Portable\`, so that
-  this file exists: `OESD-DMTrack\R-Portable\App\R-Portable\bin\Rscript.exe`.
-- Run `setup_lib.R` **with that Rscript** (see setup step 3), so the packages in `lib\`
-  match its R version.
-- Fallbacks, in the order the launcher tries them: a plain R folder at `OESD-DMTrack\R\bin\Rscript.exe`,
-  then R on the PATH, then a normal install under `C:\Program Files\R\`, then a per-user
-  ("install just for me", no admin rights) install under `%LOCALAPPDATA%\Programs\R\`. With a
-  fallback, that R must be the same minor version (e.g. 4.4.x) as the one `lib\` was built with.
-- **Pilot it on a colleague's PC first** (Marc's or Patrick's). Some IT policies block running
-  executables from network drives. If R-Portable is blocked, use a local "just for me" R install
-  on that PC instead.
+1. Open the tracker folder on the shared drive (ask Emily for the path, e.g.
+   `S:\...\OESD-DMTrack\`).
+2. Double-click **`OESD DMTrack.bat`**.
+3. A black window opens. It shows which R it found and the folder it runs from.
+4. A few seconds later your web browser opens the tracker on the **Summary** tab.
+5. **Keep the black window open** while you work. Closing it stops the app.
 
-## First-time setup (Emily, once)
+When you close the browser tab, the black window closes by itself after about a minute. To use the
+tracker again, double-click `OESD DMTrack.bat` again.
 
-1. **Copy the whole `OESD-DMTrack` folder to the shared drive**, e.g. `S:\...\OESD-DMTrack\`.
-2. **Add R-Portable** (optional but recommended, see above).
-3. **Install the packages into `lib\`.** From the `OESD-DMTrack` folder, using the R that
-   colleagues will use:
+The first start can be slow on the shared drive or VPN. Later screens are quick.
+
+## Signing in
+
+**There is no password for the tracker itself.** The app knows who you are from your Windows
+login. It shows it at the top right: **Signed in as `<login>`**. Every change you make is saved
+under that name.
+
+### Get your own "My queue"
+
+**My queue** lists the datasets waiting on you. For it to pick you automatically:
+
+1. Find your Windows login. Either read it at the top right of the app, or open **Command Prompt**
+   and type:
    ```
-   R-Portable\App\R-Portable\bin\Rscript.exe setup_lib.R
+   echo %USERNAME%
    ```
-   or, in RStudio, `setwd("S:/.../OESD-DMTrack"); source("setup_lib.R")`.
-   This installs shiny, bslib, DT, htmltools and jsonlite. It also tries to install DBI, odbc and
-   ROracle for the BioChem check. Those are optional: if they fail you get a warning, and the rest
-   of the app still works (see "BioChem check" for ROracle). Re-run it after upgrading R.
-4. **Import the old tracking sheet once**, from the `OESD-DMTrack` folder:
-   ```
-   R-Portable\App\R-Portable\bin\Rscript.exe import/import_legacy.R
-   ```
-   It writes `log\missions_import.log`, `log\datasets_import.log` and `log\events_import.log`,
-   plus `import\import_report.md`. Read the report. It lists descriptor problems (tagged
-   `Descriptor check` in the app), and the assumptions made. The script refuses to run twice. `--force` deletes the `*_import.log` files and imports
-   again. Only use `--force` before people start editing: corrections made in the app are kept,
-   but they would then sit on top of a fresh import.
-5. **Fill in Windows logins in `config\people.csv`.** Put each person's Windows login in the
-   `login` column (several logins separated by commas). **My queue** only recognises a person
-   once their login is there, and the column starts empty.
-6. Double-click `OESD DMTrack.bat` to check that it opens.
+2. Send it to Emily. She adds it to the `login` column of `config\people.csv`.
 
-## Daily use (everyone)
+Until then, open **My queue** and choose your name from the list.
 
-- **Double-click `OESD DMTrack.bat`.** A black window opens, and your browser opens the tracker a
-  few seconds later. Keep the black window open while you work. Closing it stops the app.
-- **R stops itself about 60 s after the last browser tab closes**, and also if the laptop sleeps or
-  the network drops for longer than that. If the page is greyed out, or the address no longer
-  loads, just double-click `OESD DMTrack.bat` again. Reopening the old address won't work.
-- **Summary** (the default tab) has one row per mission, with chips for QC, submissions, issue tags
-  and the latest note. Colours: grey = not started, blue = in progress or submitted,
-  green = complete, red = needs attention.
-  - Filter with the sidebar (search, year or "Current year only", program, tag, incomplete,
-    needs attention).
-  - **Click a mission** to expand its detail under the row.
-  - **Click a status chip** to move it to the next status: Not started → In progress → Done
-    (submissions: Not started → Sent/Submitted → Accepted). Issue → In progress and
-    Reload required → Submitted. A complete (green) or N/A chip doesn't change on click; use
-    **Edit / add note…** to reopen it. A toast offers **Undo** for your last click (only if
-    nobody has changed that step since).
-  - Use **Edit / add note…** for Issue, Reload required, N/A, bulk updates, notes, tags,
-    datasets/batches and mission details.
-- **My queue**: what is waiting on you. It picks you automatically once your Windows login is in
-  the `login` column of `config\people.csv`. Until then, choose your name from the list.
-- **AZMP Reporting**: tracks the AZMP Reporting products for each report year.
-  - Pick the **report year** at the top. 2025 and 2026 are shown by default, and
-    **Add report year** adds another.
-  - There is one row per product: Scripts (k/n run), **Plots checked** and
-    **Pushed to azmpdata**.
-  - Click a product to expand its scripts, then click a script or milestone chip to advance it:
-    Not started → In progress → Done.
-  - Run-once scripts (the `*_runOnce` scripts in areas) start as N/A and are greyed out under
-    "Run-once scripts". Change them in **Edit / add note…**.
-  - **Mark all scripts done…** marks every regular script of a product as Done after asking you
-    to confirm.
-  - While you work on a later year, a small grey **2025: pushed ✓ / not pushed** marker shows the
-    2025 push backlog.
-  - Filters: **Not pushed only** and **Incomplete only**.
-  - The products and their scripts come from `config\reporting_products.csv`. Emily edits it by
-    hand when the scripts change, and the app reads it at startup.
-  - `reporting_status.csv` (year × product × step) and a section of `status.html` are rebuilt
-    with the other status files.
-- **Add mission**: new cruises, or a new year of a fixed station. From 2026, every mission gets
-  `CTD` and `Bottle`. Extra bottle splits are optional.
-- People without the app can open `status.html` in a browser for a read-only view.
-  `status.csv` has the full detail for Excel.
+### BioChem sign-in (only for the Check BioChem button)
 
-Several people can use the tracker at the same time. Changes from others appear within about
-10 seconds.
+The **Check BioChem** button needs your own BioChem (PTRAN) username and password. You have two
+options:
 
-## BioChem check
-
-The **Check BioChem** button in a mission's detail asks BioChem (on demand only) for the load
-history and the QC-code counts for that mission. It then offers to save the summary as a note.
-
-**Default connection: ROracle to PTRAN**, the same connection as the BioChem Lab QC app.
-
-- Each user keeps their own credentials in **`Desktop\biochem_creds.R`** on their own PC:
+- **Type them in.** The first time you click Check BioChem, a login dialog asks for them. They are
+  kept for that session only and never saved.
+- **Save them on your own PC.** Create a file called `biochem_creds.R` on your Desktop:
   ```r
   biochem.user <- "your_username"
   biochem.password <- "your_password"
   ```
-  To keep the file somewhere else, set the `BIOCHEM_CREDS` environment variable (e.g. in your
-  personal `.Renviron`) to its full path.
-- If there is no creds file, the app asks for them in a dialog. They are kept for that session only
-  and never written to disk.
-- ROracle needs the **Oracle client** installed on the PC. If `setup_lib.R` can't install ROracle
-  (common: it needs a prebuilt binary), copy the `ROracle` folder from Emily's own R library into
-  `lib\`. It must be built for the same R minor version.
-- **Fallback: ODBC.** Set up an ODBC DSN named `BIOCHEM` (or set `BIOCHEM_DSN`), with
-  `BIOCHEM_USER`/`BIOCHEM_PASSWORD` in your personal `.Renviron` if the DSN doesn't store them.
-  This needs the DBI and odbc packages (installed by `setup_lib.R`).
-- To use different connection code, put it in `config\biochem_connection.R` (template:
-  `config\biochem_connection.R.example`). It must define `biochem_connect_custom()` and read
-  credentials from each user's own files or environment.
 
-**Credentials never go on the share:** no passwords in `config\`, in the logs or in notes.
+This needs the DFO network (or VPN) and the Oracle client on your PC. See [BioChem
+check](#biochem-check). Never put your password in the tracker folder.
 
-## Changing routing (which steps a dataset needs)
+## Getting started from GitHub (first time)
 
-Edit `config\routing.csv` in a text editor or Excel, and keep it as CSV. Each row is one step for a
-`group` (AZMP, AZOMP, GF, FIXED, BBMP) and a `dataset_type` (CTD or Bottle):
+The repository is https://github.com/dfo-mar-oesd/OESD-DMTrack.
 
-| column | meaning |
+1. **Get the code.** Clone it (`git clone https://github.com/dfo-mar-oesd/OESD-DMTrack.git`), or
+   use **Code → Download ZIP** and unzip it.
+2. **Get R.** The repository does **not** include `R-Portable\` or `lib\` (both are in
+   `.gitignore`). Either:
+   - install R from https://cran.r-project.org/ ("install just for me" needs no admin rights), or
+   - put R-Portable in the folder (see [docs/MAINTAINER.md](docs/MAINTAINER.md#where-to-put-r-portable)).
+3. **Build `lib\`.** From the tracker folder, run `setup_lib.R` with that R:
+   ```
+   Rscript setup_lib.R
+   ```
+   (if `Rscript` is not on your PATH, give its full path, e.g.
+   `"C:\Users\<you>\AppData\Local\Programs\R\R-4.4.1\bin\Rscript.exe" setup_lib.R`),
+   or, in RStudio: `setwd("C:/.../OESD-DMTrack"); source("setup_lib.R")`.
+   It installs shiny, bslib, DT, htmltools and jsonlite into `lib\`, and tries DBI and ROracle for
+   the BioChem check.
+4. **Decide what to do with `log\`.** The `log\` folder *is* the database. The clone already
+   contains a snapshot of it (the legacy import plus some edits).
+   - **To try the app or work on the code:** use the snapshot as it is. Your edits go into your
+     own `log\*_<you>__<pc>.log` files. Don't commit them.
+   - **To start a fresh tracker:** empty `log\`. Then either start with no missions, or import the
+     old tracking sheet once with `Rscript import/import_legacy.R` (see
+     [docs/MAINTAINER.md](docs/MAINTAINER.md#first-time-setup-on-the-shared-drive)).
+   - The live data for the division is the `log\` folder **on the shared drive**, not GitHub.
+5. **Start it.** Double-click `OESD DMTrack.bat`.
+
+If you will change the code, run the tests first: `Rscript tests/run_tests.R` (see
+[tests/README.md](tests/README.md)).
+
+## Daily use
+
+Several people can use the tracker at the same time. Changes from others appear within about
+10 seconds.
+
+### Summary (the default tab)
+
+- One row per mission, with chips for QC, submissions, issue tags and the latest note.
+- Colours: grey = not started, blue = in progress or submitted, green = complete,
+  red = needs attention.
+- **Filter** with the sidebar: search, year or "Current year only", program, issue tag,
+  incomplete only, needs attention only.
+- **Click a mission** to open its steps under the row.
+- **Click a status chip** to move it to the next status:
+  - QC: Not started → In progress → Done. Issue → In progress.
+  - Submissions: Not started → Sent/Submitted → Accepted. Reload required → Submitted.
+  - A green or N/A chip doesn't change on click. Use **Edit / add note…** to reopen it.
+  - A message offers **Undo** for your last click (only if nobody changed that step since).
+- Use **Edit / add note…** for Issue, Reload required, N/A, bulk updates, notes, tags,
+  datasets/batches and mission details.
+
+### My queue
+
+- Shows the datasets whose next step is yours, waiting longest first. Click a row to open the
+  mission.
+- It picks you automatically once your login is in `config\people.csv` (see
+  [Signing in](#signing-in)). Until then, choose your name.
+- Tick **Current year only** to see only this year's missions.
+
+### AZMP Reporting
+
+- Pick the **report year** at the top. 2025 and 2026 are shown by default. **Add report year**
+  adds another.
+- One row per product: Scripts (k/n run), **Plots checked** and **Pushed to azmpdata**.
+- Click a product to see its scripts. Click a script or milestone chip to advance it:
+  Not started → In progress → Done.
+- Run-once scripts (`*_runOnce`) start as N/A and are greyed out. Change them in
+  **Edit / add note…**.
+- **Mark all scripts done…** marks every regular script of a product as Done, after you confirm.
+- While you work on a later year, a small grey **2025: pushed ✓ / not pushed** marker shows the
+  2025 push backlog.
+- Filters: **Not pushed only** and **Incomplete only**.
+
+### Add mission
+
+For new cruises, or a new year of a fixed station. Every mission gets `CTD` and `Bottle`. Extra
+bottle splits (e.g. nutrients, carbonate) are optional.
+
+### Report an issue
+
+The **Report an issue** link in the top bar (also on the About tab) opens the BioChem team's
+SharePoint issue form. The same link is on `OESD_DM_Status.html`:
+https://086gc.sharepoint.com/sites/BioChem/_layouts/15/listforms.aspx?cid=MDFhZDljMjItMjQwNy00YjUyLWIyZWUtZTNkMDIxNDUyY2Jk&nav=ZTIwZjc2NGYtMmM1MC00YTFiLTkwMzgtYzY4NTgzNTllOTQz
+
+### Files for people without the app
+
+The app rebuilds these files in the tracker folder within about 30 s of a change:
+
+| file | what it is |
 |---|---|
-| order | display order (10 Data received ... 90 CCHDO) |
-| step_id | `received`, `lead_qc`, `dm_qc`, `biochem`, `cioos`, `ocads`, `sdg`, `cchdo` |
-| step_label | name shown in the app: Data received, Lead QC, DM QC, BioChem, CIOOS, OCADS, SDG, CCHDO |
-| kind | `qc` (Not started / In progress / Done / Issue / N/A) or `submission` (Not started / Submitted / Accepted / Reload required / N/A) |
-| scope | `batch` = tracked per batch (fixed stations), `annual` = once per dataset |
-| condition | `always`, or `carbonate` = only when the mission has carbonate and the dataset is `Bottle` or a carbonate split |
-| owner | key into `config\people.csv` (who the step waits on in "My queue") |
+| `OESD_DM_Status.html` | Read-only status page. Open it in a browser. |
+| `OESD_DM_Missions_Detail.csv` | Full detail (mission × dataset × step), for Excel. |
+| `OESD_DM_AZMP_Reporting.csv` | AZMP Reporting status (year × product × step), for Excel. |
 
-Current routing (`*` = only when the mission has carbonate; CIOOS/OCADS/SDG/CCHDO are annual):
+They are copies: editing them changes nothing. Older `status.html`, `status.csv` and
+`reporting_status.csv` files are deleted automatically on the next rebuild. To rebuild now, use
+**About → Rebuild status page now**.
+
+### Which steps each dataset needs
+
+`*` = only when the mission has carbonate. CIOOS, OCADS, SDG and CCHDO are done once a year.
 
 | group | Bottle | CTD |
 |---|---|---|
@@ -171,100 +181,97 @@ Current routing (`*` = only when the mission has carbonate; CIOOS/OCADS/SDG/CCHD
 | AZOMP | Data received, Lead QC (Marc), DM QC, BioChem, OCADS\*, SDG\*, CCHDO\* | same as AZMP |
 | FIXED (HL2, P5, Shediac, GSS) | Data received, Lead QC (Lindsay), DM QC, BioChem, OCADS\*, SDG\* (never CCHDO) | same as AZMP |
 | BBMP | Data received, Lead QC (Lindsay), DM QC, BioChem | same as AZMP |
-| GF | Data received, DM QC, BioChem | same as AZMP |
+| GF | Data received, Lead QC (Lindsay), DM QC, BioChem | same as AZMP |
 
-- **CIOOS is a CTD-only step.** Bottle data does not go to CIOOS.
-- **Fixed stations** go to OCADS and SDG only when the mission has carbonate, and never to CCHDO.
-- **"Has carbonate"** is ticked by default for AZOMP and for HL2. Untick it (or tick it for other
+- **CIOOS is CTD only.** Bottle data does not go to CIOOS.
+- **"Has carbonate"** is ticked by default for AZOMP and HL2. Untick it (or tick it for other
   programs) when you add the mission.
 
-To stop a group going to a database, delete those rows. To add a new program (station), add a row
-to `config\programs.csv` with its group. Restart the app after editing config. Past events are
-never lost: a step removed from routing just stops being shown.
+### Golden rules
 
-## How the logs work
+- **Never edit, move or delete files in `log\`**, and never open them in Excel. Use
+  `OESD_DM_Missions_Detail.csv` for a spreadsheet.
+- **To fix a mistake, add a new change** (Undo, or Edit with the right status and a note such as
+  "corrected: entered on the wrong mission"). The newest change wins.
+- **No passwords in the tracker folder**, in notes or in tags.
 
-- Each person writes only to **their own** files, one set **per user per computer**:
-  `log\missions_<user>__<computer>.log`, `log\datasets_<user>__<computer>.log` and
-  `log\events_<user>__<computer>.log` (user = Windows login, computer = PC name). Using the same
-  account on two PCs therefore never writes to the same file. Older `<kind>_<user>.log` and `.csv`
-  files (e.g. the import's `*_import.log`) are still read. The files contain CSV text, but are
-  named `.log` so Excel doesn't open them on a double-click. Because nobody writes to anyone
-  else's file, several people can save at once on a shared drive.
-- Files are **append-only**. Nothing is rewritten, and the latest row wins.
-- **Never edit or delete someone else's log file**, and never open or save log files in Excel.
-  Excel locks them and changes the quoting when it saves. For a spreadsheet, use `status.csv`.
-- **To correct a mistake, add a new event**: use Undo, or Edit with the right
-  status, plus a note such as "corrected: was entered on the wrong mission". The history keeps
-  both rows, and the newer one counts.
-- **Issue tags** come in two layers: tags on a dataset (e.g. `Bottle`), and whole-mission tags,
-  which show on every dataset of the mission (the import's `Descriptor check` is one). The tag
-  boxes are pre-filled with the current tags. Saving changes only what you added or removed, so
-  tags someone else added in the meantime are kept.
-  - To resolve one issue, remove that tag in **Edit → Update step** or **Add note** and save.
-    Removing a whole-mission tag removes it from every dataset.
-  - To wipe all tags, use **Edit → Clear issue tags**.
-- A mission entered by mistake is hidden by saving it again as inactive (a soft delete). Its
-  history stays in the logs.
+## BioChem check
 
-## Backups
+The **Check BioChem** button in a mission's detail asks BioChem (only when you click it) for the
+load history and the QC-code counts of that mission. It then offers to save the summary as a note.
 
-The `log\` folder *is* the database. Back it up:
+**How it connects:** ROracle to **PTRAN** only, the same as the BioChem Lab QC app. There is no
+other connection method.
 
-- Check that the shared drive has nightly backups or "Previous Versions" (ask whoever manages the
-  share).
-- Every so often, copy `log\` and `config\` somewhere else, e.g. a zip named with the date.
-  Always do this before re-running the import or changing routing.
+**What your PC needs:**
+
+- The DFO network, or VPN.
+- The **Oracle client**, with PTRAN in its `tnsnames.ora`.
+- The **ROracle** R package. `setup_lib.R` tries to install it into `lib\`. If that fails, it
+  copies ROracle from your own R library into `lib\`. If ROracle is not in `lib\`, the app also
+  looks in your personal R library.
+
+**Your credentials**, checked in this order:
+
+1. The file named by the `BIOCHEM_CREDS` environment variable, if you set one (e.g. in your
+   personal `.Renviron`).
+2. `biochem_creds.R` on your Desktop. A Desktop redirected to OneDrive is checked too.
+   ```r
+   biochem.user <- "your_username"
+   biochem.password <- "your_password"
+   ```
+3. `biochem_creds.R` in your R home folder (`~`, usually `Documents`).
+4. Otherwise, the login dialog. What you type is kept for that session only and never written to
+   disk.
+
+**Credentials never go on the share:** no passwords in `config\`, in the logs or in notes.
 
 ## Troubleshooting
 
 | problem | fix |
 |---|---|
-| "R could not be found" | Put R-Portable in the folder (see "Where to put R-Portable"), or install R "just for me" (no admin rights). |
-| R-Portable is blocked or does nothing on a colleague's PC | The network drive may block executables. Install R locally "just for me" on that PC. |
-| "The shiny package was not found" | Run `setup_lib.R` with the same R the launcher found (its path is printed in the black window). |
-| Package errors after an R upgrade, or with a different R | Re-run `setup_lib.R`. The packages in `lib\` must match the R minor version. |
-| Browser doesn't open | Copy the `http://127.0.0.1:<port>` address printed in the black window into your browser. |
-| The window flashes and closes | Run `OESD DMTrack.bat` from a Command Prompt to read the error. |
-| Check BioChem says it can't connect | Check `Desktop\biochem_creds.R` and that the Oracle client is installed, or set up the BIOCHEM ODBC DSN (see "BioChem check"). If ROracle/DBI/odbc are missing, re-run `setup_lib.R` or copy ROracle into `lib\`. |
-| My change doesn't show for others | They see it within ~10 s. Otherwise press F5, and check that you didn't get an error on save. |
-| A mission shows "Unknown program" | Add the program to `config\programs.csv`. |
-| `status.html` is out of date | It rebuilds within ~30 s of a change. Otherwise use About → "Rebuild status page". |
-| Import says it already ran | This is intended. Use `--force` only if you really want to redo it (see setup step 4). |
-| Page greyed out / "disconnected" | R stopped (the tab was closed, the laptop slept or the network dropped). Double-click `OESD DMTrack.bat` again. |
-| My queue doesn't pick me | Add your Windows login to the `login` column of `config\people.csv`. |
-| Slow on the shared drive / VPN | Normal on first start, while packages load from the share. Later screens are quick. |
+| "R could not be found" | Ask Emily. Or install R from CRAN with "install just for me" (no admin rights). |
+| The window flashes and closes | Open Command Prompt, go to the tracker folder and run `"OESD DMTrack.bat"` to read the error. Send Emily a screenshot. |
+| "The shiny package was not found" | `lib\` is missing or built for another R. Run `setup_lib.R` with the R shown in the black window. |
+| Browser doesn't open | Copy the `http://127.0.0.1:<port>` address from the black window into your browser. |
+| Page greyed out / "disconnected" | R stopped (tab closed, laptop slept, network dropped). Double-click `OESD DMTrack.bat` again. Reopening the old address won't work. |
+| My queue doesn't pick me | Send Emily your Windows login for `config\people.csv` (see [Signing in](#signing-in)). Meanwhile, choose your name. |
+| My change doesn't show for others | They see it within ~10 s. Otherwise press F5, and check you didn't get an error when saving. |
+| `OESD_DM_Status.html` is out of date | It rebuilds within ~30 s of a change. Otherwise use About → "Rebuild status page now". |
+| Check BioChem: ORA-12545 or "could not reach" | You are not on the DFO network. Connect to VPN and try again. Also check PTRAN is in your Oracle client's `tnsnames.ora`. |
+| Check BioChem: login rejected or password expired | Fix `biochem_creds.R`, or retype your credentials in the dialog. Change an expired password in SQL Developer first. |
+| Check BioChem: ROracle or DBI not installed | Install the Oracle client, then re-run `setup_lib.R` (or ask Emily to copy ROracle into `lib\`). |
+| A mission shows "Unknown program" | Ask Emily to add the program to `config\programs.csv`. |
+| Slow on the shared drive / VPN | Normal on first start, while packages load from the share. |
 
-## Running the tests
-
-From the tracker folder:
+## What is in the folder
 
 ```
-Rscript tests/run_tests.R            # whole suite, about 50 s
-Rscript tests/run_tests.R import     # only test files whose name matches "import"
+OESD DMTrack.bat              <- double-click this
+app/                          the Shiny app
+config/                       programs, routing (which steps each dataset needs), people
+log/                          everyone's changes, one set of files per person (the database)
+lib/                          R packages for the app (built by setup_lib.R; not in GitHub)
+R-Portable/                   optional: R itself, so colleagues need nothing installed (not in GitHub)
+import/                       one-off import of the old tracking sheet + import_report.md
+OESD_DM_Status.html           read-only status page (open in a browser)
+OESD_DM_Missions_Detail.csv   mission x dataset x step, for Excel
+OESD_DM_AZMP_Reporting.csv    AZMP Reporting, year x product x step, for Excel
+docs/                         specs, API, pilot checklist, maintainer guide
+tests/                        automated tests
 ```
 
-The tests never touch the real `log\` folder: each test works on a temporary copy of the tracker.
-They need testthat, and RSQLite and curl for a few files; tests whose packages are missing are
-skipped. Details are in `tests/README.md`. The launcher, `setup_lib.R` and the shared drive are
-not covered by the tests, so use `docs/PILOT_CHECKLIST.md` for those.
+The folder is shipped as `OESD-DMTrack\`, but nothing depends on its name or location.
 
-## Code layout (for maintainers)
+## For maintainers
 
-```
-app/app.R                thin entry point: libraries, globals, sources the files below
-app/R/core.R             shared library (read/derive/write logs); also used by import/. API: docs/API.md
-app/R/status_page.R      status.html, status.csv, reporting_status.csv
-app/R/biochem.R          on-demand BioChem check (optional DBI/odbc/ROracle)
-app/R/app_helpers.R      small app helpers (defaults, labels, choices)
-app/R/app_lifecycle.R    stops R when the last browser tab closes
-app/R/ui.R               page layout (Summary, AZMP Reporting, My queue, Add mission, About)
-app/R/_disable_autoload.R  stops Shiny auto-sourcing app/R; app.R sources in a fixed order
-app/server/server_*.R    server code by concern (core, summary, biochem, edit, reporting, pages);
-                         evaluated inside server(), sharing one environment; cross-tab calls
-                         go through reporting_hooks (server_core.R), not file order
-app/www/dmtrack.css, dmtrack.js   styles and client JS (expand-in-place rows, chip clicks).
-                         Browsers reload them automatically when they change (md5 cache-buster).
-```
+Setup on the shared drive, R-Portable, editing routing, how the logs work, backups, tests and the
+code layout are in **[docs/MAINTAINER.md](docs/MAINTAINER.md)**.
 
-Everything in `app/` is ASCII. Write non-ASCII characters as `\uXXXX` escapes.
+Other documents:
+
+- `docs/SPEC.md` is the design contract, overridden in order by `docs/SPEC_v2.md`,
+  `docs/SPEC_v3_reporting.md` and `docs/SPEC_v4.md` (a later file wins where they differ).
+- `docs/API.md` is the frozen code API.
+- `docs/PILOT_CHECKLIST.md` is the checklist for the first rollout.
+- `tests/README.md` explains the tests.

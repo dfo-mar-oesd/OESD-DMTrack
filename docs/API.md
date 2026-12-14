@@ -5,7 +5,7 @@ This file freezes the interface that tests, the import script and the app rely o
 - New functions, arguments with defaults, list elements and ids may be **added**.
 - Anything not listed here is internal and may change.
 
-All code is base R plus shiny, bslib, DT, htmltools, jsonlite and later. `biochem.R` optionally uses DBI with odbc or ROracle.
+All code is base R plus shiny, bslib, DT, htmltools, jsonlite and later. `biochem.R` optionally uses DBI with ROracle (PTRAN).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -163,17 +163,28 @@ All code is base R plus shiny, bslib, DT, htmltools, jsonlite and later. `bioche
 
 ## 2. `app/R/status_page.R`
 - `APP_NAME` = `"OESD DMTrack"`, `APP_SUBTITLE`.
-- `write_status_page(root, grid, config = read_config(root), summary = NULL, st = NULL, state = NULL, file = file.path(root, "status.html"))`
+- File-name constants (added 2026-12-14): `STATUS_HTML_FILE` = `"OESD_DM_Status.html"`, `STATUS_CSV_FILE` =
+  `"OESD_DM_Missions_Detail.csv"`, `REPORTING_CSV_FILE` = `"OESD_DM_AZMP_Reporting.csv"`, `LEGACY_STATUS_FILES` =
+  `c("status.html", "status.csv", "reporting_status.csv")`.
+- `ISSUE_REPORT_URL`: the BioChem SharePoint issue form, linked from the navbar (`id = "report_issue"`), the About tab
+  and the status page.
+- `write_status_page(root, grid, config = read_config(root), summary = NULL, st = NULL, state = NULL, file = file.path(root, STATUS_HTML_FILE))`
   -> invisible `list(html = path, csv_ok = logical, csv_error = character)`. It writes:
-  - `status.html`: the mission summary plus AZMP Reporting sections;
-  - `status.csv`: missions x datasets, with the new step labels and a UTF-8 BOM;
-  - `reporting_status.csv`, if the reporting config exists.
-  Each file is written to a temp file and then renamed.
+  - `OESD_DM_Status.html`: the mission summary plus AZMP Reporting sections;
+  - `OESD_DM_Missions_Detail.csv`: missions x datasets x steps, with the new step labels and a UTF-8 BOM;
+  - `OESD_DM_AZMP_Reporting.csv`, if the reporting config exists.
+  Each file is written to a temp file and then renamed. The old `LEGACY_STATUS_FILES` are deleted if present
+  (`remove_legacy_status_files(dir, keep)`; renamed 2026-12-14).
 - `status_csv_text(grid, steps, config)`, `replace_file(file, text, bom = FALSE)`, `reporting_section_html(report_events, products, year)`.
 
 ## 3. `app/R/biochem.R`
 - `biochem_has_saved_creds(root = NULL)` -> logical.
-- `biochem_connect(user = NULL, password = NULL, root = NULL)` -> a DBI connection, or an error.
+- `biochem_connect(user = NULL, password = NULL, root = NULL)` -> a DBI connection, or an error. Order:
+  1. `config/biochem_connection.R`, if it exists (`biochem_connect_custom()`);
+  2. ROracle to PTRAN (TNS name; `BIOCHEM_TNS` overrides it) with `user`/`password` if given, else the first creds file found:
+     `BIOCHEM_CREDS`, then `<USERPROFILE>/Desktop/biochem_creds.R`, then `<OneDrive>/Desktop/biochem_creds.R`, then `~/biochem_creds.R`;
+  3. otherwise an error with `needs_login`, so the app shows the login dialog.
+  There is no ODBC fallback. ROracle is loaded from `lib/` or, failing that, the user's personal R library.
 - `biochem_check(mission, descriptor, con = NULL, user = NULL, password = NULL)` never throws. It returns
   `list(ok, error, detail, needs_login, mission, descriptor, loads, qc, qc_wide, messages, summary_text, checked_at)`.
 - `biochem_login_ui(prefill_user = "", message = NULL)`: inputs `bc_user` and `bc_pass`, button `bc_login_go`.
@@ -223,7 +234,7 @@ Outputs: `summary` (DT), `summary_line`.
 - Names starting with `AZMP-REPORT-` are rejected.
 
 ### My queue / About
-`q_person` (an owner key), `queue_rows_selected`. `rebuild` (button). Outputs: `queue`, `q_summary`, `about`.
+`q_person` (an owner key), `q_curyear` (logical, "Current year only"), `queue_rows_selected`. `rebuild` (button). Outputs: `queue`, `q_summary`, `about`.
 
 ### AZMP Reporting
 `r_year` (character year), `r_notpushed`, `r_incomplete`, `r_add_year` (button), then `r_new_year` + `r_add_go`, and `r_all_go`
