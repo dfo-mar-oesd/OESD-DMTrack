@@ -1,0 +1,19 @@
+/* OESD DMTrack app styles (chips, pills and tables come from core.R summary_css()/reporting_css()). */
+.empty-state{color:#6c757d;padding:24px;text-align:center;font-style:italic;}
+.leg{display:inline-block;margin:0 4px 4px 0;font-size:0.8em;width:auto;}
+.sub{color:#6c757d;font-size:0.85em;}
+.warn-box{color:#842029;background:#f8d7da;border-radius:4px;padding:6px 10px;margin-top:6px;}
+.ok-box{color:#0f5132;}
+.summary-line{color:#495057;margin-bottom:6px;}
+.navbar-brand .subtitle{font-size:0.6em;color:#6c757d;margin-left:8px;}
+#summary table.dataTable{table-layout:fixed;width:100% !important;}
+#summary table.dataTable td{white-space:normal;word-wrap:break-word;vertical-align:top;}
+#summary table.dataTable tbody tr{cursor:pointer;}
+#summary table.dataTable tbody tr.dm-child{cursor:default;}
+#summary .chip{white-space:normal;}
+.chev::before{content:'\25B8';color:#6c757d;margin-right:4px;}
+tr.shown .chev::before{content:'\25BE';}
+.dm-detail{background:#fafbfc;padding:8px 10px;border-left:3px solid #1f4e79;overflow-x:auto;cursor:default;}
+.dm-detail h6{margin:8px 0 4px 0;font-size:0.9em;}
+.dm-detail .btn{margin:6px 6px 0 0;}
+.chip.busy{opacity:0.5;pointer-events:none;}

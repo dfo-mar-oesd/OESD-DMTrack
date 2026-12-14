@@ -1,0 +1,82 @@
+# config/biochem_connection.R.example -- OPTIONAL template for the BioChem connection
+#
+# YOU PROBABLY DO NOT NEED THIS FILE. Without it, OESD DMTrack already:
+#   1. uses ROracle (if installed) with biochem.user / biochem.password read from
+#      your own biochem_creds.R (BIOCHEM_CREDS env var, else Desktop/biochem_creds.R,
+#      else ~/biochem_creds.R), dbname Sys.getenv("BIOCHEM_TNS", "PTRAN");
+#   2. asks for username/password in a dialog if no creds file is found
+#      (kept only for the session, never saved);
+#   3. falls back to an ODBC DSN (BIOCHEM_DSN, default "BIOCHEM") if ROracle is
+#      not installed.
+#
+# Only create config/biochem_connection.R (copy this file, drop ".example") if
+# everyone needs a different way to connect. When it exists it is used FIRST,
+# for every user, and the login dialog is not shown.
+#
+# !!! WARNING: NEVER PUT A PASSWORD (OR USERNAME) IN THIS FILE. !!!
+#   This file lives on the shared network drive and everyone who can open the
+#   tracker can read it. It is run by EVERY user, so it must read each person's
+#   own credentials from their own computer, e.g.:
+#     - their personal creds file, e.g. C:/Users/<you>/Desktop/biochem_creds.R:
+#         biochem.user <- "your_oracle_username"
+#         biochem.password <- "your_oracle_password"
+#     - their personal .Renviron (BIOCHEM_USER=..., BIOCHEM_PASSWORD=...);
+#     - the Windows credential store via the keyring package
+#       (keyring::key_set("biochem", username = "your_oracle_username"));
+#     - a user/system ODBC DSN that already stores the login.
+#
+# The app sources this file into a private environment and calls
+# biochem_connect_custom() with no arguments. It must return an open DBI
+# connection (the app closes it after the check). Errors are caught and shown
+# to the user (with any password scrubbed), so it is fine to stop() with a
+# helpful message.
+#
+# The BioChem queries use schema-qualified names (biochem.bcdiscrete_mv,
+# biochem.bcdiscretedtails, biochem.discrete_data), so the account only needs
+# read access to those objects.
+
+biochem_connect_custom <- function() {
+
+  # ---- Variant A (primary): ROracle + personal creds file ----------------------
+  # Needs the Oracle client on the PC and install.packages("ROracle") -- the same
+  # setup as the BioChem Lab QC app.
+  # "PTRAN" is a PLACEHOLDER default for the TNS name; set BIOCHEM_TNS in your
+  # .Renviron if your BioChem database name (tnsnames.ora / SQL Developer) differs.
+  if (!requireNamespace("ROracle", quietly = TRUE)) {
+    stop("Package ROracle is not installed (it also needs the Oracle client on this PC).")
+  }
+  creds <- new.env()                       # private env: never the global env
+  creds_file <- Sys.getenv("BIOCHEM_CREDS",
+                           file.path(Sys.getenv("USERPROFILE", path.expand("~")),
+                                     "Desktop", "biochem_creds.R"))
+  if (file.exists(creds_file)) sys.source(creds_file, envir = creds)
+  uid <- get0("biochem.user", envir = creds, ifnotfound = Sys.getenv("BIOCHEM_USER", ""))
+  pwd <- get0("biochem.password", envir = creds, ifnotfound = Sys.getenv("BIOCHEM_PASSWORD", ""))
+  # Optional keyring lookup:
+  # if (!nzchar(pwd) && nzchar(uid) && requireNamespace("keyring", quietly = TRUE)) {
+  #   pwd <- keyring::key_get("biochem", username = uid)
+  # }
+  if (!nzchar(uid) || !nzchar(pwd)) {
+    stop("No BioChem username/password found. Create biochem_creds.R on your Desktop ",
+         "(biochem.user, biochem.password) -- never in this shared file.")
+  }
+  # ROracle::Oracle() is the same driver as DBI::dbDriver("Oracle"), but works
+  # without library(ROracle).
+  DBI::dbConnect(ROracle::Oracle(),
+                 username = uid,
+                 password = pwd,
+                 dbname   = Sys.getenv("BIOCHEM_TNS", "PTRAN"))   # PLACEHOLDER default
+
+  # ---- Variant B (alternative, commented out): ODBC DSN --------------------------
+  # Needs install.packages(c("DBI", "odbc")) and an Oracle ODBC DSN set up in
+  # "ODBC Data Sources (64-bit)" on the PC. Change the DSN name if yours differs.
+  #
+  # args <- list(odbc::odbc(),
+  #              dsn = Sys.getenv("BIOCHEM_DSN", "BIOCHEM"),
+  #              timeout = 10)          # login timeout in seconds (odbc driver option)
+  # uid <- Sys.getenv("BIOCHEM_USER", "")
+  # pwd <- Sys.getenv("BIOCHEM_PASSWORD", "")
+  # if (nzchar(uid)) args$uid <- uid
+  # if (nzchar(pwd)) args$pwd <- pwd
+  # do.call(DBI::dbConnect, args)
+}

@@ -1,0 +1,48 @@
+group,dataset_type,order,step_id,step_label,kind,scope,condition,owner
+AZMP,Bottle,10,received,Data received,qc,batch,always,lab
+AZMP,Bottle,30,lead_qc,Lead QC,qc,batch,always,lindsay
+AZMP,Bottle,40,dm_qc,DM QC,qc,batch,always,emily
+AZMP,Bottle,50,biochem,BioChem,submission,batch,always,patrick
+AZMP,Bottle,70,ocads,OCADS,submission,annual,carbonate,emily
+AZMP,Bottle,80,sdg,SDG,submission,annual,carbonate,emily
+AZMP,Bottle,90,cchdo,CCHDO,submission,annual,carbonate,emily
+AZOMP,Bottle,10,received,Data received,qc,batch,always,lab
+AZOMP,Bottle,30,lead_qc,Lead QC,qc,batch,always,marc
+AZOMP,Bottle,40,dm_qc,DM QC,qc,batch,always,emily
+AZOMP,Bottle,50,biochem,BioChem,submission,batch,always,patrick
+AZOMP,Bottle,70,ocads,OCADS,submission,annual,carbonate,emily
+AZOMP,Bottle,80,sdg,SDG,submission,annual,carbonate,emily
+AZOMP,Bottle,90,cchdo,CCHDO,submission,annual,carbonate,emily
+FIXED,Bottle,10,received,Data received,qc,batch,always,lab
+FIXED,Bottle,30,lead_qc,Lead QC,qc,batch,always,lindsay
+FIXED,Bottle,40,dm_qc,DM QC,qc,batch,always,emily
+FIXED,Bottle,50,biochem,BioChem,submission,batch,always,patrick
+FIXED,Bottle,70,ocads,OCADS,submission,annual,carbonate,emily
+FIXED,Bottle,80,sdg,SDG,submission,annual,carbonate,emily
+BBMP,Bottle,10,received,Data received,qc,batch,always,lab
+BBMP,Bottle,30,lead_qc,Lead QC,qc,batch,always,lindsay
+BBMP,Bottle,40,dm_qc,DM QC,qc,batch,always,emily
+BBMP,Bottle,50,biochem,BioChem,submission,batch,always,patrick
+GF,Bottle,10,received,Data received,qc,batch,always,lab
+GF,Bottle,40,dm_qc,DM QC,qc,batch,always,emily
+GF,Bottle,50,biochem,BioChem,submission,batch,always,patrick
+AZMP,CTD,10,received,Data received,qc,batch,always,lab
+AZMP,CTD,40,dm_qc,DM QC,qc,batch,always,emily
+AZMP,CTD,50,biochem,BioChem,submission,batch,always,patrick
+AZMP,CTD,60,cioos,CIOOS,submission,annual,always,emily
+AZOMP,CTD,10,received,Data received,qc,batch,always,lab
+AZOMP,CTD,40,dm_qc,DM QC,qc,batch,always,emily
+AZOMP,CTD,50,biochem,BioChem,submission,batch,always,patrick
+AZOMP,CTD,60,cioos,CIOOS,submission,annual,always,emily
+GF,CTD,10,received,Data received,qc,batch,always,lab
+GF,CTD,40,dm_qc,DM QC,qc,batch,always,emily
+GF,CTD,50,biochem,BioChem,submission,batch,always,patrick
+GF,CTD,60,cioos,CIOOS,submission,annual,always,emily
+FIXED,CTD,10,received,Data received,qc,batch,always,lab
+FIXED,CTD,40,dm_qc,DM QC,qc,batch,always,emily
+FIXED,CTD,50,biochem,BioChem,submission,batch,always,patrick
+FIXED,CTD,60,cioos,CIOOS,submission,annual,always,emily
+BBMP,CTD,10,received,Data received,qc,batch,always,lab
+BBMP,CTD,40,dm_qc,DM QC,qc,batch,always,emily
+BBMP,CTD,50,biochem,BioChem,submission,batch,always,patrick
+BBMP,CTD,60,cioos,CIOOS,submission,annual,always,emily

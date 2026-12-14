@@ -1,0 +1,18 @@
+Mission Name	Descriptor	Year	Program	Current Step	Data_Available	Quality_Control_LB	Quality_Control_EO	QC_Data_Loaded	OCADS_Submission	CCHDO_Submission	SDG_Submission	Notes
+BCD2026666	18VA26666	2026	HL2	Quality_Control_LB	Partial	Not Started	Not Started	No				
+CAR2026010	18QL26010	2026	GF - summer	Waiting for data...	No	Not Started	Not Started	No				
+JC290	740H26290	2026	AZMP- spring	Quality_Control_LB	Partial	Not Started	Not Started	No				
+FALL_AZMP_2026		2026	AZMP- fall	Waiting for data...	No	Not Started	Not Started	No				
+BCD2025666	18VA25666	2025	HL2	Completed	Yes	Complete	Complete	Yes				
+LAT2025146	35A325146	2025	AZOMP	Completed	Yes	Complete	Complete	Yes	Complete	Complete	Complete	 [nutrients QC'd by Marc]
+JC28302	740H25302	2025	AZMP	Completed	Yes	Complete	Complete	Yes				 no carbonate sampling
+EN728	32EV25728	2025	AZMP	OCADS_Submission	Yes	Complete	Complete	Yes	Not Started	Not Started	Not Started	waiting for carbonate
+BCD2024667	18VA24667	2024	BBMP	OCADS_Submission	Yes	Complete	Partial	Yes	Not Started	Not Started	Not Started	 waiting for carbonate
+BCD2023667	18VA23667	2023	BBMP	Reload	Yes	Complete	Complete	Reload Required	Not Started	Not Started	Not Started	alkalinity and TIC are duplicated with and without flags
+TEL2022010	18TL22010	2022	GF	Reload	Yes	Complete	Complete	Reload Required	NA	NA	NA	nutrient flags not loaded plus HPLC missing
+HUD2021127	18HU21127	2021	AZ(O)MP	Reload	Yes		Complete	Reload Required	Complete		Complete	some bottle data missing QC?
+NED2019030	18NE19030	2019	GF	Quality_Control_EO	Yes	Complete	In Progress	Reload Required	NA	NA	NA	
+BCD2016669	18VA16696	2016	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+HUD2002064	18HU03005	2002	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2000050	18HU20050	2000	AZMP	Completed	Yes	NA	Complete	Yes				
+99022	18HU99022	1999	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading

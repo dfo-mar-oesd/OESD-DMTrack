@@ -1,0 +1,230 @@
+Mission Name	Descriptor	Year	Program	Current Step	Data_Available	Quality_Control_LB	Quality_Control_EO	QC_Data_Loaded	OCADS_Submission	CCHDO_Submission	SDG_Submission	Notes
+BCD2026666	18VA26666	2026	HL2	Quality_Control_LB	Partial	Not Started	Not Started	No				
+BCD2026667	18VA26667	2026	BBMP	Quality_Control_LB	Partial	Not Started	Not Started	No				
+BCD2026669	18VA26669	2026	P5	Quality_Control_LB	Partial	Not Started	Not Started	No				
+CAB2026002	18JC26002	2026	GF - winter	Waiting for data...	No	Not Started	Not Started	No				
+CAR2026010	18QL26010	2026	GF - summer	Waiting for data...	No	Not Started	Not Started	No				
+JC291	740H26291	2026	AZOMP	Quality_Control_LB	Partial	Not Started	Not Started	No				
+JC290	740H26290	2026	AZMP- spring	Quality_Control_LB	Partial	Not Started	Not Started	No				
+FALL_AZMP_2026		2026	AZMP- fall	Waiting for data...	No	Not Started	Not Started	No				
+BCD2025666	18VA25666	2025	HL2	Completed	Yes	Complete	Complete	Yes				
+BCD2025667	18VA25667	2025	BBMP	Completed	Yes	Complete	Complete	Yes				
+BCD2025669	18VA25669	2025	P5	Completed	Yes	Complete	Complete	Yes				
+CAR2025002	18QL25002	2025	GF	Completed	Yes	Complete	Complete	Yes				
+CAR2025010	18QL25010	2025	GF	Completed	Yes	Complete	Complete	Yes				
+LAT2025146	35A325146	2025	AZOMP	Completed	Yes	Complete	Complete	Yes	Complete	Complete	Complete	 [nutrients QC'd by Marc]
+JC28302	740H25302	2025	AZMP	Completed	Yes	Complete	Complete	Yes				 no carbonate sampling
+EN728	32EV25728	2025	AZMP	OCADS_Submission	Yes	Complete	Complete	Yes	Not Started	Not Started	Not Started	waiting for carbonate
+DY18402	74EQ24402	2024	AZMP	OCADS_Submission	Yes	Complete	Complete	Yes	Not Started	Not Started	Not Started	waiting for carbonate
+CAR2024010	18QL24010	2024	GF	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+TEL2024880	18TL24880	2024	AZMP	OCADS_Submission	Yes	Complete	Complete	Yes	Not Started	Not Started	Not Started	waiting for carbonate
+TEL2024002	18TL24002	2024	GF	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+CAR2024924	18QL24924	2024	AZOMP	Completed	Yes	Complete	Complete	Yes	Complete	Complete	Complete	 [nutrients QC'd by Marc]
+CAR2024400	18QL24400	2024	GSS	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	Only HL2 data
+BCD2024669	18VA24669	2024	P5	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+BCD2024667	18VA24667	2024	BBMP	OCADS_Submission	Yes	Complete	Partial	Yes	Not Started	Not Started	Not Started	 waiting for carbonate
+BCD2024666	18VA24666	2024	HL2	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+CAR2023002	18CR23002	2023	GF	Quality_Control_LB	Yes	Not Started	Complete	Reload Required	NA	NA	NA	still has 6 flags which need to bwe removed
+BCD2023667	18VA23667	2023	BBMP	Reload	Yes	Complete	Complete	Reload Required	Not Started	Not Started	Not Started	alkalinity and TIC are duplicated with and without flags
+BCD2023666	18VA23666	2023	HL2	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+BCD2023669	18VA23669	2023	P5	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+CAR2023573	18CR23573	2023	AZOMP	Reload	Yes	Complete	Complete	Reload Required	Complete	Complete	Complete	still has 6 flags which need to be removed
+DY16902	74EQ23902	2023	AZMP	Completed	Yes	Complete	Complete	Yes	Complete	Complete	Complete	
+CAR2023011	18CR23011	2023	GF	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+AT4802	33AT22802	2022	AZMP	Completed	Yes	Complete	Complete	Yes	Complete		Complete	
+JC24301	740H22301	2022	AZMP	Completed	Yes	Complete	Complete	Yes	Complete		Complete	
+AT4805	33AT22805	2022	AZOMP	Quality_Control_LB	Yes	Not Started	Complete	Reload Required	Complete	Complete	Complete	still has 6 flags which need to bwe removed
+BCD2022667	18VA22667	2022	BBMP	Quality_Control_LB	Yes	Not Started	Complete	Reload Required	Complete		Complete	6 flags exist, plus DM QC flags are not loaded
+TEL2022010	18TL22010	2022	GF	Reload	Yes	Complete	Complete	Reload Required	NA	NA	NA	nutrient flags not loaded plus HPLC missing
+CAR2022102	18CR22102	2022	GF	Reload	Yes	Complete	Complete	Reload Required	NA	NA	NA	HPLC missing
+BCD2022666	18VA22666	2022	HL2	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	
+BCD2022669	18VA22669	2022	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+HUD2021185	18HU21185	2021	AZMP	Completed	Yes		Complete	Yes	Complete		Complete	
+HUD2021127	18HU21127	2021	AZ(O)MP	Reload	Yes		Complete	Reload Required	Complete		Complete	some bottle data missing QC?
+BCD2021667	18VA21667	2021	BBMP	Reload	Yes		Complete	Reload Required	Complete		Complete	nutrient QC missing
+CAR2021102	18CR21102	2021	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+NED2021008	18NE21008	2021	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+TEL2021002	18TL21002	2021	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2021666	18VA21666	2021	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2021669	18VA21669	2021	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+HUD2020063	18HU20063	2020	AZMP	Completed	Yes		Complete	Yes	Complete			
+AMU2020001	18DL20001	2020	AZOMP	Completed	Yes		Complete	Yes	Complete	Complete		
+BCD2020667	18VA20667	2020	BBMP	Reload	Yes		Complete	Reload Required	Complete			CTD issue impacting sampling depths (Jeff JAckson working on resolution) !!! ALKALINITY DUPLICATED WITH MULTIPLE METHODS
+NED2020025	18NE20025	2020	GF	Reload	Yes		Complete	Reload Required	NA	NA	NA	BOTTLE qc MISSING FOR SOME POINTS
+TEL2020002	18TL20002	2020	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+TEL2020102	18TL20102	2020	GF	QC_Data_Load	Yes		Complete	No	NA	NA	NA	Bottle QC not loaded
+BCD2020666	18VA20666	2020	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2020669	18VA20669	2020	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+COR2019001	18OL19001	2019	AZMP	Completed	Yes		Complete	Yes	Complete			
+AMU2019001	18DL19001	2019	AZOMP	Completed	Yes		Complete	Yes	Complete	Complete		TIC data issue
+BCD2019667	18VA19667	2019	BBMP	Completed	Yes		Complete	Yes	Complete			
+NED2019030	18NE19030	2019	GF	Quality_Control_EO	Yes	Complete	In Progress	Reload Required	NA	NA	NA	
+NED2019002	18NE19002	2019	GF	QC_Data_Load	Yes		Complete	No	NA	NA	NA	Bottle QC not loaded
+NED2019102	18NE19102	2019	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2019666	18VA19666	2019	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	9 extra nutrient data points in BioChem when compared to QC load file (needs invetsigating)
+BCD2019669	18VA19669	2019	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+HUD2018004	18HU18004	2018	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2018030	18HU18030	2018	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2018008	18HU18008	2018	AZOMP	QC_Data_Load	Yes		Complete	No	Complete	Complete		bottle QC not loaded
+BCD2018667	18VA18667	2018	BBMP	Completed	Yes		Complete	Yes	Complete			
+TEL2018023	18TL18023	2018	GF	Completed	Yes	Complete	Complete	Yes	NA	NA	NA	Contains 6 flags, will need to be re-QC'd
+BCD2018666	18VA18666	2018	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2018669	18VA18669	2018	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+COR2017001	18OL17001	2017	AZMP	Completed	Yes		Complete	Yes	Complete			
+EN606	32EN17606	2017	AZMP	QC_Data_Load	Yes		Complete	No	Complete			no bottle QC loaded
+BCD2017667	18VA17667	2017	BBMP	Completed	Yes		Complete	Yes	Complete			2 extra pCO2 points in BioChem compared to Qc file
+NED2017020	18NE17020	2017	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+TEL2017002	18TL17002	2017	GF	Completed	Yes		Complete	Yes	NA	NA	NA	Mixed up salinty/silicate
+BCD2017666	18VA17666	2017	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2017669	18VA17669	2017	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+HUD2016003	18HU16003	2016	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2016027	18HU16027	2016	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2016006	18HU16006	2016	AZOMP	Reload	Yes		Complete	Reload Required	Complete			small subset of bottle QC not loaded
+BCD2016667	18VA16667	2016	BBMP	Completed	Yes		Complete	Yes	Complete			
+NED2016016	18NE16016	2016	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+TEL2016002	18TL16002	2016	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2016666	18VA16666	2016	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2016669	18VA16696	2016	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+HUD2015004	18HU15004	2015	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2015030	18HU15030	2015	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2015006	18HU15006	2015	AZOMP	Completed	Yes		Complete	Yes	Complete			
+BCD2015667	18VA15667	2015	BBMP	Reload	Yes		Complete	Reload Required	NA			silicate flags not loaded
+NED2015017	18NE15017	2015	GF	QC_Data_Load	Yes		Complete	No	Complete			bottle QC not loaded
+NED2015002	18NE15002	2015	GF	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2015666	18VA15666	2015	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2015669	18VA15669	2015	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+HUD2014004	18HU14004	2014	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2014030	18HU14030	2014	AZMP	Completed	Yes		Complete	Yes	Complete			
+HUD2014007	18HU14007	2014	AZOMP	Completed	Yes		Complete	Yes	Complete			
+BCD2014667	18VA14667	2014	BBMP	QC_Data_Load	Yes		Complete	No	NA	NA	NA	no bottle QC loaded
+BCD2014666	18VA14666	2014	HL2	Completed	Yes		Complete	Yes	NA	NA	NA	
+BCD2014669	18VA14669	2014	P5	QC_Data_Load	Yes		Complete	No	NA	NA	NA	
+BCD2013667	18VA13667	2013	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+NED2013002	18NE13002	2013	GF	Completed	Yes	NA	Complete	Yes				
+NED2013022	18NE13022	2013	GF	Completed	Yes	NA	Complete	Yes				
+BCD2013666	18VA13666	2013	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2013669	18VA13669	2013	P5	Reload	Yes	NA	Complete	Reload Required				
+HUD2012042	18HU12042	2012	AZMP	Completed	Yes	NA	Complete	Yes				
+MLB2012001	18MF12001	2012	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2012667	18VA12667	2012	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+NED2012022	18NE12022	2012	GF	Completed	Yes	NA	Complete	Yes				
+NED2012002	18NE12002	2012	GF	Completed	Yes	NA	Complete	Yes				
+BCD2012666	18VA12666	2012	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2012669	18VA12669	2012	P5	Reload	Yes	NA	Complete	Reload Required				
+HUD2011004	18HU11004	2011	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2011043	18HU11043	2011	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2011009	18HU11009	2011	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2011667	18VA11667	2011	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+NED2011002	18NE11002	2011	GF	Completed	Yes	NA	Complete	Yes				
+NED2011025	18NE11025	2011	GF	Completed	Yes	NA	Complete	Yes				
+BCD2011666	18VA11666	2011	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2011669	18VA11669	2011	P5	Reload	Yes	NA	Complete	Reload Required				
+HUD2010006	18HU10006	2010	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2010049	18HU10049	2010	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2010014	18HU10014	2010	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2010667	18VA10667	2010	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+NED2010002	18NE10002	2010	GF	Completed	Yes	NA	Complete	Yes				
+NED2010027	18NE10027	2010	GF	Completed	Yes	NA	Complete	Yes				
+NED2010001	18NE10001	2010	GF	Completed	Yes	NA	Complete	Yes				
+BCD2010666	18VA10666	2010	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2010669	18VA10669	2010	P5	Reload	Yes	NA	Complete	Reload Required				
+HUD2009005	18HU09005	2009	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2009048	18HU09048	2009	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2009015	18HU09015	2009	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2009667	18VA09667	2009	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+NED2009841	18NE09841	2009	GF	Completed	Yes	NA	Complete	Yes				
+NED2009027	18NE09027	2009	GF	Completed	Yes	NA	Complete	Yes				
+BCD2009666	18VA09666	2009	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2009669	18VA09669	2009	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2009668	18VA09668	2009	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2008004	18HU08004	2008	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2008037	18HU08037	2008	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2008009	18HU08009	2008	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2008667	18VA08667	2008	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+TEM2008775	181C08775	2008	GF	Completed	Yes	NA	Complete	Yes				
+TEL2008805	18TL08805	2008	GF	Completed	Yes	NA	Complete	Yes				
+TEM2008830	181C08830	2008	GF	Completed	Yes	NA	Complete	Yes				
+BCD2008666	18VA08666	2008	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2008669	18VA08669	2008	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2008668	18VA08668	2008	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2007001	18HU07001	2007	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2007045	18HU07045	2007	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2007011	18HU07011	2007	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2007667	18VA07667	2007	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+TEM2007685	181C07685	2007	GF	Completed	Yes	NA	Complete	Yes				
+TEM2007686	181C07686	2007	GF	Completed	Yes	NA	Complete	Yes				
+TEL2007745	18TL07745	2007	GF	Completed	Yes	NA	Complete	Yes				
+BCD2007666	18VA07666	2007	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2007669	18VA07669	2007	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2007668	18VA07668	2007	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2006008	18HU06008	2006	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2006052	18HU06052	2006	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2006019	18HU06019	2006	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2006667	18VA06667	2006	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+TEL2006614	18TL06614	2006	GF	Completed	Yes	NA	Complete	Yes				
+NED2006030	18NE06030	2006	GF	Completed	Yes	NA	Complete	Yes				
+NED2006036	18NE06036	2006	GF	Completed	Yes	NA	Complete	Yes				
+TEL2006615	18TL06615	2006	GF	Completed	Yes	NA	Complete	Yes				
+BCD2006666	18VA06666	2006	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2006669	18VA06669	2006	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2006668	18VA06668	2006	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2005055	18HU05055	2005	AZMP	Completed	Yes	NA	Complete	Yes				
+NED2005004	18NE05004	2005	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2005016	18HU05016	2005	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2005667	18VA05667	2005	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+TEL2005545	18TL05545	2005	GF	Completed	Yes	NA	Complete	Yes				
+NED2005027	18NE05027	2005	GF	Completed	Yes	NA	Complete	Yes				
+TEL2005605	18TL05605	2005	GF	Completed	Yes	NA	Complete	Yes				
+TEL2005546	18TL05546	2005	GF	Completed	Yes	NA	Complete	Yes				
+TEL2005633	18TL05633	2005	GF	Completed	Yes	NA	Complete	Yes				
+BCD2005666	18VA05666	2005	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2005669	18VA05669	2005	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2005668	18VA05668	2005	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2004009	18HU04009	2004	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2004055	18HU04055	2004	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2004016	18HU04016	2004	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2004667	18VA04667	2004	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+TEM2004004	181C04004	2004	GF	Completed	Yes	NA	Complete	Yes				
+TEL2004529	18TL04529	2004	GF	Completed	Yes	NA	Complete	Yes				
+TEL2004530	18TL04530	2004	GF	Completed	Yes	NA	Complete	Yes				
+BCD2004666	18VA04666	2004	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2004669	18VA04669	2004	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2004668	18VA04668	2004	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2003005	18HU03005	2003	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2003067	18HU03067	2003	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2003078	18HU03078	2003	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2003038	18HU03038	2003	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2003667	18VA03667	2003	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+NED2003002	18NE03002	2003	GF	Completed	Yes	NA	Complete	Yes				
+NED2003003	18NE03003	2003	GF	Completed	Yes	NA	Complete	Yes				
+NED2003036	18NE03036	2003	GF	Completed	Yes	NA	Complete	Yes				
+BCD2003666	18VA03666	2003	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2003669	18VA03669	2003	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2003668	18VA03668	2003	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2002064	18HU03005	2002	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2002032	18HU02032	2002	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2002667	18VA02667	2002	BBMP	Reload	Yes	NA	Complete	Reload Required				To be QC'd directly from BioChem
+BCD2002666	18VA02666	2002	HL2	Reload	Yes	NA	Complete	Reload Required				
+BCD2002669	18VA02669	2002	P5	Reload	Yes	NA	Complete	Reload Required				
+BCD2002668	18VA02668	2002	Shediac	Reload	Yes	NA	Complete	Reload Required				
+HUD2001009	18HU01009	2001	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2001061	18HU01061	2001	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2001022	18HU01022	2001	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2001667	18VA01667	2001	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+BCD2001666	18VA01666	2001	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD2001669	18VA01669	2001	P5	Quality_Control_EO	Yes	NA	Not Started	Reload Required				
+BCD2001668	18VA01668	2001	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+HUD2000050	18HU20050	2000	AZMP	Completed	Yes	NA	Complete	Yes				
+PAR2000002	18PA00002	2000	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD2000009	18HU00009	2000	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD2000667	18VA00667	2000	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+BCD2000666	18VA00666	2000	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				
+BCD2000669	18VA00669	2000	P5	Quality_Control_EO	Yes	NA	Not Started	Reload Required				
+BCD2000668	18VA00668	2000	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				
+HUD99003	18HU99003	1999	AZMP	Completed	Yes	NA	Complete	Yes				
+HUD99054	18HU99054	1999	AZMP	Completed	Yes	NA	Complete	Yes				
+99022	18HU99022	1999	AZOMP	Reload	Yes	NA	Complete	Reload Required				Needs to be value compared with existing BioChem data and checked before loading
+BCD1999667	18VA99667	1999	BBMP	Quality_Control_EO	Yes	NA	Not Started	Reload Required				To be QC'd directly from BioChem
+BCD1999666	18VA99666	1999	HL2	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD1999668	18VA99668	1999	Shediac	Quality_Control_EO	Yes	NA	In Progress	Reload Required				Run through QC in 2020, waiting on flag review
+BCD1999669	18VA99669	1999	P5	Quality_Control_EO	Yes	NA	Not Started	Reload Required				

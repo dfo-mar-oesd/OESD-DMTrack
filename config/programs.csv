@@ -1,0 +1,9 @@
+program,group,description
+AZMP,AZMP,Atlantic Zone Monitoring Program seasonal missions (spring/fall)
+AZOMP,AZOMP,Atlantic Zone Off-shelf Monitoring Program (Labrador Sea)
+GF,GF,Groundfish surveys (winter/summer)
+HL2,FIXED,Halifax Line 2 fixed station
+P5,FIXED,Prince 5 fixed station
+Shediac,FIXED,Shediac Valley fixed station
+GSS,FIXED,GSS fixed station
+BBMP,BBMP,Bedford Basin Monitoring Program (no OCADS/SDG/CCHDO)

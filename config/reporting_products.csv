@@ -1,0 +1,238 @@
+product_order,product,product_label,step_order,step_id,step_label,script,kind,run_once
+1,airTemperature,Air temperature,10,01_downloadAndReadData,01_downloadAndReadData.R,01_downloadAndReadData.R,script,FALSE
+1,airTemperature,Air temperature,20,02_doCalculations,02_doCalculations.R,02_doCalculations.R,script,FALSE
+1,airTemperature,Air temperature,30,03_plot,03_plot.R,03_plot.R,script,FALSE
+1,airTemperature,Air temperature,40,04_saveFigureData,04_saveFigureData.R,04_saveFigureData.R,script,FALSE
+1,airTemperature,Air temperature,50,05_saveDataICES,05_saveDataICES.R,05_saveDataICES.R,script,FALSE
+1,airTemperature,Air temperature,60,06_pushDataToFtpForAzmpdata,06_pushDataToFtpForAzmpdata.R,06_pushDataToFtpForAzmpdata.R,script,FALSE
+1,airTemperature,Air temperature,900,plots_checked,Plots checked,,milestone,FALSE
+1,airTemperature,Air temperature,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+2,wind,Wind,10,01_downloadData,01_downloadData.R,01_downloadData.R,script,FALSE
+2,wind,Wind,20,02_readData,02_readData.R,02_readData.R,script,FALSE
+2,wind,Wind,30,03a_doCalculations_hourlyWindStress,03a_doCalculations_hourlyWindStress.R,03a_doCalculations_hourlyWindStress.R,script,FALSE
+2,wind,Wind,40,03b_doCalculations_dailyAverageAndWindStress,03b_doCalculations_dailyAverageAndWindStress.R,03b_doCalculations_dailyAverageAndWindStress.R,script,FALSE
+2,wind,Wind,50,03c_doCalculations_seasonalAnnualAndClimatology,03c_doCalculations_seasonalAnnualAndClimatology.R,03c_doCalculations_seasonalAnnualAndClimatology.R,script,FALSE
+2,wind,Wind,60,04a_plot_climatologyPeriodWindRoseHourly,04a_plot_climatologyPeriodWindRoseHourly.R,04a_plot_climatologyPeriodWindRoseHourly.R,script,FALSE
+2,wind,Wind,70,04b_plot_climatologyAndAnnualWindRoseHourly,04b_plot_climatologyAndAnnualWindRoseHourly.R,04b_plot_climatologyAndAnnualWindRoseHourly.R,script,FALSE
+2,wind,Wind,80,04c_plot_dailyWindSpeedAndWindStressTimeseries,04c_plot_dailyWindSpeedAndWindStressTimeseries.R,04c_plot_dailyWindSpeedAndWindStressTimeseries.R,script,FALSE
+2,wind,Wind,90,04d_plot_climatologyAndAnnualWindRoseHourlyAndAnnualAverage,04d_plot_climatologyAndAnnualWindRoseHourlyAndAnnualAverage.R,04d_plot_climatologyAndAnnualWindRoseHourlyAndAnnualAverage.R,script,FALSE
+2,wind,Wind,100,04e_plot_annualSeasonalHistogram,04e_plot_annualSeasonalHistogram.R,04e_plot_annualSeasonalHistogram.R,script,FALSE
+2,wind,Wind,900,plots_checked,Plots checked,,milestone,FALSE
+2,wind,Wind,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+3,sstSatellite,SST (satellite),10,01_downloadAndReadData,01_downloadAndReadData.R,01_downloadAndReadData.R,script,FALSE
+3,sstSatellite,SST (satellite),20,02_doCalculations,02_doCalculations.R,02_doCalculations.R,script,FALSE
+3,sstSatellite,SST (satellite),30,02b_doCalculations_regimeShift,02b_doCalculations_regimeShift.R,02b_doCalculations_regimeShift.R,script,FALSE
+3,sstSatellite,SST (satellite),40,03_plot,03_plot.R,03_plot.R,script,FALSE
+3,sstSatellite,SST (satellite),50,03b_plotForPresentation,03b_plotForPresentation.R,03b_plotForPresentation.R,script,FALSE
+3,sstSatellite,SST (satellite),60,03c_downloadMHWplot,03c_downloadMHWplot.R,03c_downloadMHWplot.R,script,FALSE
+3,sstSatellite,SST (satellite),70,04_saveFigureData,04_saveFigureData.R,04_saveFigureData.R,script,FALSE
+3,sstSatellite,SST (satellite),80,04b_saveFigureDataRegimeShift,04b_saveFigureDataRegimeShift.R,04b_saveFigureDataRegimeShift.R,script,FALSE
+3,sstSatellite,SST (satellite),90,05_pushDataToFtpForAzmpdata,05_pushDataToFtpForAzmpdata.R,05_pushDataToFtpForAzmpdata.R,script,FALSE
+3,sstSatellite,SST (satellite),900,plots_checked,Plots checked,,milestone,FALSE
+3,sstSatellite,SST (satellite),910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+4,nao,NAO,10,01_downloadAndRead,01_downloadAndRead.R,01_downloadAndRead.R,script,FALSE
+4,nao,NAO,20,02_doCalculations,02_doCalculations.R,02_doCalculations.R,script,FALSE
+4,nao,NAO,30,03_plot,03_plot.R,03_plot.R,script,FALSE
+4,nao,NAO,40,04_saveFigureData,04_saveFigureData.R,04_saveFigureData.R,script,FALSE
+4,nao,NAO,50,05_pushDataToFtpForAzmpdata,05_pushDataToFtpForAzmpdata.R,05_pushDataToFtpForAzmpdata.R,script,FALSE
+4,nao,NAO,900,plots_checked,Plots checked,,milestone,FALSE
+4,nao,NAO,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+5,globalAirTemperature,Global air temperature,10,01_readData,01_readData.R,01_readData.R,script,FALSE
+5,globalAirTemperature,Global air temperature,20,02_plot,02_plot.R,02_plot.R,script,FALSE
+5,globalAirTemperature,Global air temperature,900,plots_checked,Plots checked,,milestone,FALSE
+5,globalAirTemperature,Global air temperature,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+6,seaLevel,Sea level,10,01_readData,01_readData.R,01_readData.R,script,FALSE
+6,seaLevel,Sea level,20,02_doCalculations,02_doCalculations.R,02_doCalculations.R,script,FALSE
+6,seaLevel,Sea level,30,03_plot,03_plot.R,03_plot.R,script,FALSE
+6,seaLevel,Sea level,40,03_plotClimatologyComparison,03_plotClimatologyComparison.R,03_plotClimatologyComparison.R,script,FALSE
+6,seaLevel,Sea level,50,04_saveFigureData,04_saveFigureData.R,04_saveFigureData.R,script,FALSE
+6,seaLevel,Sea level,60,05_pushDataToFtpForAzmpdata,05_pushDataToFtpForAzmpdata.R,05_pushDataToFtpForAzmpdata.R,script,FALSE
+6,seaLevel,Sea level,900,plots_checked,Plots checked,,milestone,FALSE
+6,seaLevel,Sea level,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+7,ctdTransects,CTD transects,10,00_addToSrcList,00_addToSrcList.R,00_addToSrcList.R,script,FALSE
+7,ctdTransects,CTD transects,20,00_addToSrcListAzomp,00_addToSrcListAzomp.R,00_addToSrcListAzomp.R,script,FALSE
+7,ctdTransects,CTD transects,30,01a_readDataAzmp,01a_readDataAzmp.R,01a_readDataAzmp.R,script,FALSE
+7,ctdTransects,CTD transects,40,01b_readDataAzomp,01b_readDataAzomp.R,01b_readDataAzomp.R,script,FALSE
+7,ctdTransects,CTD transects,50,01c_readDataIml,01c_readDataIml.R,01c_readDataIml.R,script,FALSE
+7,ctdTransects,CTD transects,60,01d_readAtSeaData,01d_readAtSeaData.R,01d_readAtSeaData.R,script,FALSE
+7,ctdTransects,CTD transects,70,02_doCalculations,02_doCalculations.R,02_doCalculations.R,script,FALSE
+7,ctdTransects,CTD transects,80,03_plot,03_plot.R,03_plot.R,script,FALSE
+7,ctdTransects,CTD transects,90,04_outputData,04_outputData.R,04_outputData.R,script,FALSE
+7,ctdTransects,CTD transects,100,05_outputDataForAzmpdata,05_outputDataForAzmpdata.R,05_outputDataForAzmpdata.R,script,FALSE
+7,ctdTransects,CTD transects,110,06_pushDataToFtpForAzmpdata,06_pushDataToFtpForAzmpdata.R,06_pushDataToFtpForAzmpdata.R,script,FALSE
+7,ctdTransects,CTD transects,900,plots_checked,Plots checked,,milestone,FALSE
+7,ctdTransects,CTD transects,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+8,station2,Station 2,10,00_addToSrcMissionFile,00_addToSrcMissionFile.R,00_addToSrcMissionFile.R,script,FALSE
+8,station2,Station 2,20,01a_getAllDataFromClimate,01a_getAllDataFromClimate.R,01a_getAllDataFromClimate.R,script,FALSE
+8,station2,Station 2,30,01b_splitUpClimateData,01b_splitUpClimateData.R,01b_splitUpClimateData.R,script,FALSE
+8,station2,Station 2,40,01c_readArchive1969to1998,01c_readArchive1969to1998.R,01c_readArchive1969to1998.R,script,FALSE
+8,station2,Station 2,50,01d_readSourceAndArchive1999toPresent,01d_readSourceAndArchive1999toPresent.R,01d_readSourceAndArchive1999toPresent.R,script,FALSE
+8,station2,Station 2,60,01e_combineData,01e_combineData.R,01e_combineData.R,script,FALSE
+8,station2,Station 2,70,02a_doCalculations,02a_doCalculations.R,02a_doCalculations.R,script,FALSE
+8,station2,Station 2,80,02b_doCalculationsIntegratedVariables,02b_doCalculationsIntegratedVariables.R,02b_doCalculationsIntegratedVariables.R,script,FALSE
+8,station2,Station 2,90,02c_doCalculationsMixedLayerDepth,02c_doCalculationsMixedLayerDepth.R,02c_doCalculationsMixedLayerDepth.R,script,FALSE
+8,station2,Station 2,100,02d_doCalculationsMonthlyAverage,02d_doCalculationsMonthlyAverage.R,02d_doCalculationsMonthlyAverage.R,script,FALSE
+8,station2,Station 2,110,03a_plot_sectionWithMonthlyScorecardTogether,03a_plot_sectionWithMonthlyScorecardTogether.R,03a_plot_sectionWithMonthlyScorecardTogether.R,script,FALSE
+8,station2,Station 2,120,03b_plot_stratificationIndex,03b_plot_stratificationIndex.R,03b_plot_stratificationIndex.R,script,FALSE
+8,station2,Station 2,130,03c_plot_SotAtimeseries,03c_plot_SotAtimeseries.R,03c_plot_SotAtimeseries.R,script,FALSE
+8,station2,Station 2,140,03d_plotSupplementary_SotAscorecard,03d_plotSupplementary_SotAscorecard.R,03d_plotSupplementary_SotAscorecard.R,script,FALSE
+8,station2,Station 2,150,03e_plotSupplementary_sectionWithMonthlyScorecard,03e_plotSupplementary_sectionWithMonthlyScorecard.R,03e_plotSupplementary_sectionWithMonthlyScorecard.R,script,FALSE
+8,station2,Station 2,160,03f_plotSupplementary_temporalCoverage,03f_plotSupplementary_temporalCoverage.R,03f_plotSupplementary_temporalCoverage.R,script,FALSE
+8,station2,Station 2,170,04_outputFigureData,04_outputFigureData.R,04_outputFigureData.R,script,FALSE
+8,station2,Station 2,180,04_outputFigureData_SIandMLD,04_outputFigureData_SIandMLD.R,04_outputFigureData_SIandMLD.R,script,FALSE
+8,station2,Station 2,190,04a_outputDataForSarAndStacfis,04a_outputDataForSarAndStacfis.R,04a_outputDataForSarAndStacfis.R,script,FALSE
+8,station2,Station 2,200,04b_outoutDataForICESzooplankton,04b_outoutDataForICESzooplankton.R,04b_outoutDataForICESzooplankton.R,script,FALSE
+8,station2,Station 2,210,04c_outputDataForAzmpdata,04c_outputDataForAzmpdata.R,04c_outputDataForAzmpdata.R,script,FALSE
+8,station2,Station 2,220,04d_outputFigureData_sota,04d_outputFigureData_sota.R,04d_outputFigureData_sota.R,script,FALSE
+8,station2,Station 2,230,05_pushDataToFtpForAzmpdata,05_pushDataToFtpForAzmpdata.R,05_pushDataToFtpForAzmpdata.R,script,FALSE
+8,station2,Station 2,900,plots_checked,Plots checked,,milestone,FALSE
+8,station2,Station 2,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+9,prince5,Prince 5,10,00_addToArcMissionFile,00_addToArcMissionFile.R,00_addToArcMissionFile.R,script,FALSE
+9,prince5,Prince 5,20,00_addToSrcMissionFile,00_addToSrcMissionFile.R,00_addToSrcMissionFile.R,script,FALSE
+9,prince5,Prince 5,30,01a_getAllDataFromClimate,01a_getAllDataFromClimate.R,01a_getAllDataFromClimate.R,script,FALSE
+9,prince5,Prince 5,40,01b_splitUpClimateData,01b_splitUpClimateData.R,01b_splitUpClimateData.R,script,FALSE
+9,prince5,Prince 5,50,01c_crawlArchive1969to1998,01c_crawlArchive1969to1998.R,01c_crawlArchive1969to1998.R,script,FALSE
+9,prince5,Prince 5,60,01d_readArchiveAndSrc1999toPresent,01d_readArchiveAndSrc1999toPresent.R,01d_readArchiveAndSrc1999toPresent.R,script,FALSE
+9,prince5,Prince 5,70,01e_combineData,01e_combineData.R,01e_combineData.R,script,FALSE
+9,prince5,Prince 5,80,02a_doCalculations,02a_doCalculations.R,02a_doCalculations.R,script,FALSE
+9,prince5,Prince 5,90,02b_doCalculationsIntegratedVariables,02b_doCalculationsIntegratedVariables.R,02b_doCalculationsIntegratedVariables.R,script,FALSE
+9,prince5,Prince 5,100,02c_doCalculationsMixedLayerDepth,02c_doCalculationsMixedLayerDepth.R,02c_doCalculationsMixedLayerDepth.R,script,FALSE
+9,prince5,Prince 5,110,02d_doCalculationsMonthlyAverage,02d_doCalculationsMonthlyAverage.R,02d_doCalculationsMonthlyAverage.R,script,FALSE
+9,prince5,Prince 5,120,03a_plot_sectionWithMonthlyScorecardTogether,03a_plot_sectionWithMonthlyScorecardTogether.R,03a_plot_sectionWithMonthlyScorecardTogether.R,script,FALSE
+9,prince5,Prince 5,130,03b_plot_stratificationIndex,03b_plot_stratificationIndex.R,03b_plot_stratificationIndex.R,script,FALSE
+9,prince5,Prince 5,140,03c_plot_SotAtimeseries,03c_plot_SotAtimeseries.R,03c_plot_SotAtimeseries.R,script,FALSE
+9,prince5,Prince 5,150,03d_plotSupplementary_SotAscorecard,03d_plotSupplementary_SotAscorecard.R,03d_plotSupplementary_SotAscorecard.R,script,FALSE
+9,prince5,Prince 5,160,03e_plot_sectionWithMonthlyScorecard,03e_plot_sectionWithMonthlyScorecard.R,03e_plot_sectionWithMonthlyScorecard.R,script,FALSE
+9,prince5,Prince 5,170,03f_plotSupplmentary_temporalCoverage,03f_plotSupplmentary_temporalCoverage.R,03f_plotSupplmentary_temporalCoverage.R,script,FALSE
+9,prince5,Prince 5,180,04_outputFigureData,04_outputFigureData.R,04_outputFigureData.R,script,FALSE
+9,prince5,Prince 5,190,04_outputFigureData_SIandMLD,04_outputFigureData_SIandMLD.R,04_outputFigureData_SIandMLD.R,script,FALSE
+9,prince5,Prince 5,200,04b_saveFigureDataIntegrated0to90,04b_saveFigureDataIntegrated0to90.R,04b_saveFigureDataIntegrated0to90.R,script,FALSE
+9,prince5,Prince 5,210,04d_outputFigureData_sota,04d_outputFigureData_sota.R,04d_outputFigureData_sota.R,script,FALSE
+9,prince5,Prince 5,220,05_outputDataForSar,05_outputDataForSar.R,05_outputDataForSar.R,script,FALSE
+9,prince5,Prince 5,230,06_outputDataForAzmpdata,06_outputDataForAzmpdata.R,06_outputDataForAzmpdata.R,script,FALSE
+9,prince5,Prince 5,240,07_pushDataToFtpForAzmpdata,07_pushDataToFtpForAzmpdata.R,07_pushDataToFtpForAzmpdata.R,script,FALSE
+9,prince5,Prince 5,250,08_saveScorecard,08_saveScorecard.R,08_saveScorecard.R,script,FALSE
+9,prince5,Prince 5,900,plots_checked,Plots checked,,milestone,FALSE
+9,prince5,Prince 5,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+10,summerGroundfish,Summer groundfish,10,00_addToSrcMissionFile,00_addToSrcMissionFile.R,00_addToSrcMissionFile.R,script,FALSE
+10,summerGroundfish,Summer groundfish,20,01a_readClimateData,01a_readClimateData.R,01a_readClimateData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,30,01b_splitUpClimateData,01b_splitUpClimateData.R,01b_splitUpClimateData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,40,01c_readArchiveData,01c_readArchiveData.R,01c_readArchiveData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,50,01d_combineClimateAndArchiveData,01d_combineClimateAndArchiveData.R,01d_combineClimateAndArchiveData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,60,02_plotProfileData,02_plotProfileData.R,02_plotProfileData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,70,03_doInterpolation,03_doInterpolation.R,03_doInterpolation.R,script,FALSE
+10,summerGroundfish,Summer groundfish,80,04a_doCalculations_anomaly,04a_doCalculations_anomaly.R,04a_doCalculations_anomaly.R,script,FALSE
+10,summerGroundfish,Summer groundfish,90,04b_doCalculations_cilVolume,04b_doCalculations_cilVolume.R,04b_doCalculations_cilVolume.R,script,FALSE
+10,summerGroundfish,Summer groundfish,100,04c_doCalculations_bottomTempNafo,04c_doCalculations_bottomTempNafo.R,04c_doCalculations_bottomTempNafo.R,script,FALSE
+10,summerGroundfish,Summer groundfish,110,04d_doCalculations_regimeShift,04d_doCalculations_regimeShift.R,04d_doCalculations_regimeShift.R,script,FALSE
+10,summerGroundfish,Summer groundfish,120,05_plot,05_plot.R,05_plot.R,script,FALSE
+10,summerGroundfish,Summer groundfish,130,05b_plot_minTempDifference,05b_plot_minTempDifference.R,05b_plot_minTempDifference.R,script,FALSE
+10,summerGroundfish,Summer groundfish,140,05c_plot_meanMinTempAndCilVolMeasAndAdjClim,05c_plot_meanMinTempAndCilVolMeasAndAdjClim.R,05c_plot_meanMinTempAndCilVolMeasAndAdjClim.R,script,FALSE
+10,summerGroundfish,Summer groundfish,150,05d_plot_cilVolumeAndMinTemp,05d_plot_cilVolumeAndMinTemp.R,05d_plot_cilVolumeAndMinTemp.R,script,FALSE
+10,summerGroundfish,Summer groundfish,160,06_plotSamplingMap,06_plotSamplingMap.R,06_plotSamplingMap.R,script,FALSE
+10,summerGroundfish,Summer groundfish,170,07_plotLastNineYears,07_plotLastNineYears.R,07_plotLastNineYears.R,script,FALSE
+10,summerGroundfish,Summer groundfish,180,08_plotLastNineYearsCIL,08_plotLastNineYearsCIL.R,08_plotLastNineYearsCIL.R,script,FALSE
+10,summerGroundfish,Summer groundfish,190,09_saveFigureData,09_saveFigureData.R,09_saveFigureData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,200,09b_saveFigureDataRegimeShift,09b_saveFigureDataRegimeShift.R,09b_saveFigureDataRegimeShift.R,script,FALSE
+10,summerGroundfish,Summer groundfish,210,10_saveScorecardData,10_saveScorecardData.R,10_saveScorecardData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,220,11_saveSarData,11_saveSarData.R,11_saveSarData.R,script,FALSE
+10,summerGroundfish,Summer groundfish,230,12_pushDataToFtpForAzmpdata,12_pushDataToFtpForAzmpdata.R,12_pushDataToFtpForAzmpdata.R,script,FALSE
+10,summerGroundfish,Summer groundfish,240,13_outputNetCDFbottomDataAllYears,13_outputNetCDFbottomDataAllYears.R,13_outputNetCDFbottomDataAllYears.R,script,FALSE
+10,summerGroundfish,Summer groundfish,250,14_pushInterpolationNetCDFToFtp,14_pushInterpolationNetCDFToFtp.R,14_pushInterpolationNetCDFToFtp.R,script,FALSE
+10,summerGroundfish,Summer groundfish,900,plots_checked,Plots checked,,milestone,FALSE
+10,summerGroundfish,Summer groundfish,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+11,winterGroundfish,Winter groundfish,10,00_addToSrcList,00_addToSrcList.R,00_addToSrcList.R,script,FALSE
+11,winterGroundfish,Winter groundfish,20,01a_getClimateData,01a_getClimateData.R,01a_getClimateData.R,script,FALSE
+11,winterGroundfish,Winter groundfish,30,01b_splitUpClimateData,01b_splitUpClimateData.R,01b_splitUpClimateData.R,script,FALSE
+11,winterGroundfish,Winter groundfish,40,01c_readArchiveAndSourceCtd,01c_readArchiveAndSourceCtd.R,01c_readArchiveAndSourceCtd.R,script,FALSE
+11,winterGroundfish,Winter groundfish,50,01d_downloadNefscData,01d_downloadNefscData.R,01d_downloadNefscData.R,script,FALSE
+11,winterGroundfish,Winter groundfish,60,01e_readAndSubsetNefscData,01e_readAndSubsetNefscData.R,01e_readAndSubsetNefscData.R,script,FALSE
+11,winterGroundfish,Winter groundfish,70,01f_combineClimateArchiveNefscData,01f_combineClimateArchiveNefscData.R,01f_combineClimateArchiveNefscData.R,script,FALSE
+11,winterGroundfish,Winter groundfish,80,02_plotProfileData,02_plotProfileData.R,02_plotProfileData.R,script,FALSE
+11,winterGroundfish,Winter groundfish,90,03_doInterpolation,03_doInterpolation.R,03_doInterpolation.R,script,FALSE
+11,winterGroundfish,Winter groundfish,100,04_doCalculations,04_doCalculations.R,04_doCalculations.R,script,FALSE
+11,winterGroundfish,Winter groundfish,110,05_plot,05_plot.R,05_plot.R,script,FALSE
+11,winterGroundfish,Winter groundfish,120,06_plotSamplingMap,06_plotSamplingMap.R,06_plotSamplingMap.R,script,FALSE
+11,winterGroundfish,Winter groundfish,130,07_plotLastNineYears,07_plotLastNineYears.R,07_plotLastNineYears.R,script,FALSE
+11,winterGroundfish,Winter groundfish,140,08_outputNetCDFallYears,08_outputNetCDFallYears.R,08_outputNetCDFallYears.R,script,FALSE
+11,winterGroundfish,Winter groundfish,150,09_pushInterpolationNetCDFtoFTP,09_pushInterpolationNetCDFtoFTP.R,09_pushInterpolationNetCDFtoFTP.R,script,FALSE
+11,winterGroundfish,Winter groundfish,900,plots_checked,Plots checked,,milestone,FALSE
+11,winterGroundfish,Winter groundfish,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+12,areas,Areas,10,00_getPlatformInfoTable,00_getPlatformInfoTable.R,00_getPlatformInfoTable.R,script,FALSE
+12,areas,Areas,20,01a_getAllDataFromClimate_runOnce,01a_getAllDataFromClimate_runOnce.R,01a_getAllDataFromClimate_runOnce.R,script,TRUE
+12,areas,Areas,30,01b_splitUpClimateData_runOnce,01b_splitUpClimateData_runOnce.R,01b_splitUpClimateData_runOnce.R,script,TRUE
+12,areas,Areas,40,01c_downloadNEFSCdata_runOnce,01c_downloadNEFSCdata_runOnce.R,01c_downloadNEFSCdata_runOnce.R,script,TRUE
+12,areas,Areas,50,01d_readAndSubsetNefscData_runOnce,01d_readAndSubsetNefscData_runOnce.R,01d_readAndSubsetNefscData_runOnce.R,script,TRUE
+12,areas,Areas,60,01e_readArchiveData1969to2020_runOnce,01e_readArchiveData1969to2020_runOnce.R,01e_readArchiveData1969to2020_runOnce.R,script,TRUE
+12,areas,Areas,70,01g_removeDuplicatesCombineData_runOnce,01g_removeDuplicatesCombineData_runOnce.R,01g_removeDuplicatesCombineData_runOnce.R,script,TRUE
+12,areas,Areas,80,02a_downloadExternalData_runAnnually,02a_downloadExternalData_runAnnually.R,02a_downloadExternalData_runAnnually.R,script,FALSE
+12,areas,Areas,90,02b_readExternalData_runAnnually,02b_readExternalData_runAnnually.R,02b_readExternalData_runAnnually.R,script,FALSE
+12,areas,Areas,100,02c_checkExternalData,02c_checkExternalData.R,02c_checkExternalData.R,script,FALSE
+12,areas,Areas,110,02d_readArchiveAndSourceData2021toPresent_runAnnually,02d_readArchiveAndSourceData2021toPresent_runAnnually.R,02d_readArchiveAndSourceData2021toPresent_runAnnually.R,script,FALSE
+12,areas,Areas,120,02e_removeDuplicatesCombineData_runAnnually,02e_removeDuplicatesCombineData_runAnnually.R,02e_removeDuplicatesCombineData_runAnnually.R,script,FALSE
+12,areas,Areas,130,03_combineRunOnceAndRunAnnually,03_combineRunOnceAndRunAnnually.R,03_combineRunOnceAndRunAnnually.R,script,FALSE
+12,areas,Areas,140,04a_doCalculationsProfilesNew,04a_doCalculationsProfilesNew.R,04a_doCalculationsProfilesNew.R,script,FALSE
+12,areas,Areas,150,04b_doCalculationsProfilesNew_plotCheck,04b_doCalculationsProfilesNew_plotCheck.R,04b_doCalculationsProfilesNew_plotCheck.R,script,FALSE
+12,areas,Areas,160,04c_doCalculationsRegimeShift,04c_doCalculationsRegimeShift.R,04c_doCalculationsRegimeShift.R,script,FALSE
+12,areas,Areas,170,05_doCalculationsDensityGradientNew,05_doCalculationsDensityGradientNew.R,05_doCalculationsDensityGradientNew.R,script,FALSE
+12,areas,Areas,180,06a_plotAreas,06a_plotAreas.R,06a_plotAreas.R,script,FALSE
+12,areas,Areas,190,06b_plotDensityGradient,06b_plotDensityGradient.R,06b_plotDensityGradient.R,script,FALSE
+12,areas,Areas,200,06c_plotDensityGradientMap,06c_plotDensityGradientMap.R,06c_plotDensityGradientMap.R,script,FALSE
+12,areas,Areas,210,06d_plotAreasWNmonths,06d_plotAreasWNmonths.R,06d_plotAreasWNmonths.R,script,FALSE
+12,areas,Areas,220,07_saveFigureData,07_saveFigureData.R,07_saveFigureData.R,script,FALSE
+12,areas,Areas,230,08_pushDataToFtpForAzmpdata,08_pushDataToFtpForAzmpdata.R,08_pushDataToFtpForAzmpdata.R,script,FALSE
+12,areas,Areas,240,09_outputSarData,09_outputSarData.R,09_outputSarData.R,script,FALSE
+12,areas,Areas,250,10_saveICESdata,10_saveICESdata.R,10_saveICESdata.R,script,FALSE
+12,areas,Areas,260,10_saveICESdata_new,10_saveICESdata_new.R,10_saveICESdata_new.R,script,FALSE
+12,areas,Areas,270,11_saveScorecardData,11_saveScorecardData.R,11_saveScorecardData.R,script,FALSE
+12,areas,Areas,900,plots_checked,Plots checked,,milestone,FALSE
+12,areas,Areas,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+13,generalPlots,General plots,10,01_scotianShelfMap,01_scotianShelfMap.R,01_scotianShelfMap.R,script,FALSE
+13,generalPlots,General plots,20,02_samplingSummaryMap,02_samplingSummaryMap.R,02_samplingSummaryMap.R,script,FALSE
+13,generalPlots,General plots,900,plots_checked,Plots checked,,milestone,FALSE
+13,generalPlots,General plots,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+14,nscmCtd,NSCM CTD,10,01_readData,01_readData.R,01_readData.R,script,FALSE
+14,nscmCtd,NSCM CTD,20,02a_doCalculations_dailyMean,02a_doCalculations_dailyMean.R,02a_doCalculations_dailyMean.R,script,FALSE
+14,nscmCtd,NSCM CTD,30,02b_doCalculations_marineHeatWave,02b_doCalculations_marineHeatWave.R,02b_doCalculations_marineHeatWave.R,script,FALSE
+14,nscmCtd,NSCM CTD,40,02c_doCalculations_aggregateMetrics,02c_doCalculations_aggregateMetrics.R,02c_doCalculations_aggregateMetrics.R,script,FALSE
+14,nscmCtd,NSCM CTD,50,02d_doCalculations_dailyMonthlyYearly,02d_doCalculations_dailyMonthlyYearly.R,02d_doCalculations_dailyMonthlyYearly.R,script,FALSE
+14,nscmCtd,NSCM CTD,60,03_plot_marineHeatWaveTimeseries,03_plot_marineHeatWaveTimeseries.R,03_plot_marineHeatWaveTimeseries.R,script,FALSE
+14,nscmCtd,NSCM CTD,70,03a_plot_fullTimeseries,03a_plot_fullTimeseries.R,03a_plot_fullTimeseries.R,script,FALSE
+14,nscmCtd,NSCM CTD,80,03c_plot_metrics,03c_plot_metrics.R,03c_plot_metrics.R,script,FALSE
+14,nscmCtd,NSCM CTD,90,03d_plot_annualWithHL2,03d_plot_annualWithHL2.R,03d_plot_annualWithHL2.R,script,FALSE
+14,nscmCtd,NSCM CTD,900,plots_checked,Plots checked,,milestone,FALSE
+14,nscmCtd,NSCM CTD,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+15,nscmFull,NSCM full (ADCP),10,01a_readDataADCP,01a_readDataADCP.R,01a_readDataADCP.R,script,FALSE
+15,nscmFull,NSCM full (ADCP),20,02_doCalculations,02_doCalculations.R,02_doCalculations.R,script,FALSE
+15,nscmFull,NSCM full (ADCP),30,03_formatDataForPlotting,03_formatDataForPlotting.R,03_formatDataForPlotting.R,script,FALSE
+15,nscmFull,NSCM full (ADCP),40,04_plot,04_plot.R,04_plot.R,script,FALSE
+15,nscmFull,NSCM full (ADCP),900,plots_checked,Plots checked,,milestone,FALSE
+15,nscmFull,NSCM full (ADCP),910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+16,sstInSitu,SST (in situ),10,01_readData,01_readData.R,01_readData.R,script,FALSE
+16,sstInSitu,SST (in situ),20,02_doCalculations,02_doCalculations.R,02_doCalculations.R,script,FALSE
+16,sstInSitu,SST (in situ),30,03_plot,03_plot.R,03_plot.R,script,FALSE
+16,sstInSitu,SST (in situ),40,04_saveFigureData,04_saveFigureData.R,04_saveFigureData.R,script,FALSE
+16,sstInSitu,SST (in situ),50,05_outputForScorecard,05_outputForScorecard.R,05_outputForScorecard.R,script,FALSE
+16,sstInSitu,SST (in situ),60,06_pushDataToFtpForAzmpdata,06_pushDataToFtpForAzmpdata.R,06_pushDataToFtpForAzmpdata.R,script,FALSE
+16,sstInSitu,SST (in situ),900,plots_checked,Plots checked,,milestone,FALSE
+16,sstInSitu,SST (in situ),910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+17,gliderNew,Glider,10,01_downloadData,01_downloadData.R,01_downloadData.R,script,FALSE
+17,gliderNew,Glider,20,02_readData,02_readData.R,02_readData.R,script,FALSE
+17,gliderNew,Glider,30,03_classifyStation,03_classifyStation.R,03_classifyStation.R,script,FALSE
+17,gliderNew,Glider,40,04_doCalculations,04_doCalculations.R,04_doCalculations.R,script,FALSE
+17,gliderNew,Glider,50,04_sectionStation2,04_sectionStation2.R,04_sectionStation2.R,script,FALSE
+17,gliderNew,Glider,60,05_plotStation2,05_plotStation2.R,05_plotStation2.R,script,FALSE
+17,gliderNew,Glider,70,06_sectionOtherStations,06_sectionOtherStations.R,06_sectionOtherStations.R,script,FALSE
+17,gliderNew,Glider,80,07_plotOtherStations,07_plotOtherStations.R,07_plotOtherStations.R,script,FALSE
+17,gliderNew,Glider,90,08_plotHodograph,08_plotHodograph.R,08_plotHodograph.R,script,FALSE
+17,gliderNew,Glider,100,09_plotMapTracks,09_plotMapTracks.R,09_plotMapTracks.R,script,FALSE
+17,gliderNew,Glider,110,10_lineSectionsProcess,10_lineSectionsProcess.R,10_lineSectionsProcess.R,script,FALSE
+17,gliderNew,Glider,120,11_lineSectionsPlot,11_lineSectionsPlot.R,11_lineSectionsPlot.R,script,FALSE
+17,gliderNew,Glider,130,12_HL2Plot,12_HL2Plot.R,12_HL2Plot.R,script,FALSE
+17,gliderNew,Glider,900,plots_checked,Plots checked,,milestone,FALSE
+17,gliderNew,Glider,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
+18,scorecard,Scorecard,10,01_readData,01_readData.R,01_readData.R,script,FALSE
+18,scorecard,Scorecard,20,02_plot,02_plot.R,02_plot.R,script,FALSE
+18,scorecard,Scorecard,30,03_saveData,03_saveData.R,03_saveData.R,script,FALSE
+18,scorecard,Scorecard,900,plots_checked,Plots checked,,milestone,FALSE
+18,scorecard,Scorecard,910,pushed_azmpdata,Pushed to azmpdata,,milestone,FALSE
