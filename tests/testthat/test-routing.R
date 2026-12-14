@@ -62,8 +62,8 @@ test_that("Bottle routing per group, with and without carbonate", {
   }
   # BBMP: no OCADS/SDG/CCHDO even with carbonate
   expect_identical(steps_of("BBMP", "Bottle", TRUE, cfg)$step_id, base)
-  # GF: no lead QC, no carbonate
-  expect_identical(steps_of("GF", "Bottle", TRUE, cfg)$step_id, c("received", "dm_qc", "biochem"))
+  # GF: lead QC (Lindsay) on Bottle, no carbonate
+  expect_identical(steps_of("GF", "Bottle", TRUE, cfg)$step_id, base)
   # unknown program -> nothing
   expect_equal(nrow(steps_of("NOPE", "Bottle", TRUE, cfg)), 0)
 })
@@ -196,4 +196,18 @@ test_that("step_columns gives the canonical order and labels", {
   expect_identical(step_columns(cfg$routing),
                    c(received = "Data received", lead_qc = "Lead QC", dm_qc = "DM QC", biochem = "BioChem",
                      cioos = "CIOOS", ocads = "OCADS", sdg = "SDG", cchdo = "CCHDO"))
+})
+
+test_that("GF Bottle requires Lead QC (Lindsay); GF CTD does not", {
+  root <- local_tracker()
+  cfg <- read_config(root)
+  b <- steps_of("GF", "Bottle", FALSE, cfg)
+  expect_true("lead_qc" %in% b$step_id)
+  expect_identical(b$owner[b$step_id == "lead_qc"], "lindsay")
+  expect_identical(b$kind[b$step_id == "lead_qc"], "qc")
+  expect_identical(b$scope[b$step_id == "lead_qc"], "batch")
+  expect_identical(b$step_id, c("received", "lead_qc", "dm_qc", "biochem"))
+  ctd <- steps_of("GF", "CTD", FALSE, cfg)
+  expect_false("lead_qc" %in% ctd$step_id)
+  expect_identical(ctd$step_id, c("received", "dm_qc", "biochem", "cioos"))
 })

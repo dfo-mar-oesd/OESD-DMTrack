@@ -148,11 +148,12 @@ test_that("grid has the documented columns, sorted by year desc, mission, CTD fi
   expect_identical(g$last_update[g$mission == "HUD2026001" & g$dataset == "CTD"], "2026-01-04T00:00:00Z")
 })
 
-test_that("legacy .csv events (eo_qc) count, lab_qc doesn't; GF has no lead QC", {
+test_that("legacy .csv events (eo_qc) count, lab_qc doesn't; GF Bottle has lead QC", {
   f <- fixture_tables()
   b <- grow(f$grid, "CAR2026010", "Bottle")
   expect_identical(b$dm_qc, "Done")
-  expect_identical(b$lead_qc, "")
+  expect_identical(b$lead_qc, "Not started")
+  expect_identical(grow(f$grid, "CAR2026010", "CTD")$lead_qc, "")
   expect_identical(b$current_step, "Data received")
 })
 

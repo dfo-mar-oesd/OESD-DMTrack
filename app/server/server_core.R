@@ -38,7 +38,7 @@ st <- reactive(derived()$st)
 grid <- reactive(derived()$grid)
 summ <- reactive(derived()$summary)
 
-# -- status.html / status.csv: throttled rebuild, never blocks a click --
+# -- status page + CSV exports (STATUS_*_FILE): throttled rebuild, never blocks a click --
 rebuild_pending <- FALSE
 do_rebuild <- function(notify = FALSE) {
   rebuild_pending <<- FALSE
@@ -48,10 +48,11 @@ do_rebuild <- function(notify = FALSE) {
     d <- derive_tables(s, CONFIG, last_derived)
     res <- write_status_page(ROOT, d$grid, CONFIG, d$summary, d$st, s)
     if (!res$csv_ok) {
-      showNotification(paste("status.csv could not be updated (is it open in Excel?).", res$csv_error),
+      showNotification(paste("A CSV export could not be updated (is it open in Excel?).", res$csv_error),
                        type = "warning", session = session)
     }
-    if (notify) showNotification("Status page (status.html and status.csv) rebuilt.", type = "message",
+    if (notify) showNotification(sprintf("Status page (%s, %s, %s) rebuilt.", STATUS_HTML_FILE, STATUS_CSV_FILE,
+                                         REPORTING_CSV_FILE), type = "message",
                                  session = session)
   }, error = function(e) {
     try(showNotification(paste("The status page could not be updated:", conditionMessage(e)),
@@ -61,7 +62,7 @@ do_rebuild <- function(notify = FALSE) {
 # Leading and trailing edge: if no rebuild ran in the last 30 s, rebuild
 # right after this response is sent; otherwise once, 30 s after the last
 # rebuild. So closing the window loses at most ~30 s of changes in
-# status.html (the logs themselves are always complete).
+# the status page (the logs themselves are always complete).
 last_rebuild <- as.POSIXct(0, origin = "1970-01-01")
 schedule_rebuild <- function() {
   if (rebuild_pending) return(invisible())

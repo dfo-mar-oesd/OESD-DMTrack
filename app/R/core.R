@@ -872,7 +872,7 @@ status_cell_html <- function(status, step_id = "") {
                  html_escape(status_label(status, step_id))))
 }
 
-#' CSS for .st status chips, shared by the app and status.html.
+#' CSS for .st status chips, shared by the app and the status page.
 status_css <- function() {
   paste0(
     ".st{display:block;padding:2px 6px;border-radius:4px;white-space:nowrap;",
@@ -949,7 +949,7 @@ tag_pills_html <- function(tags) {
   paste0('<span class="tagpill">', html_escape(t), "</span>", collapse = " ")
 }
 
-#' One row per mission for the summary page (and status.html).
+#' One row per mission for the summary page (and the status page).
 #' Columns: mission, program, group, year, descriptor, season, n_datasets,
 #' qc_html, sub_html, tags, tags_html, last_note, last_note_ts, note_html,
 #' complete, needs_attention, search_text. Sorted by year desc, mission.
@@ -1110,7 +1110,7 @@ timeline_html <- function(mission, events, datasets, config, n = Inf) {
 
 tag_pills_html_v <- function(x) vapply(x, tag_pills_html, character(1), USE.NAMES = FALSE)
 
-#' CSS shared by the app and status.html (chips, pills, steps/timeline tables).
+#' CSS shared by the app and the status page (chips, pills, steps/timeline tables).
 summary_css <- function() {
   paste0(status_css(),
     ".chip{display:inline-block;margin:1px 2px;white-space:nowrap;width:auto;}\n",
